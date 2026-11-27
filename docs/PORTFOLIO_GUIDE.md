@@ -127,7 +127,7 @@ CI additionally runs Deno 2.9.8 type-checking for:
 - send-booking-email
 - process-email-outbox
 
-Latest recorded main-branch CI: [run #46022331067 — success](https://github.com/anasalsapi77-beep/Evently/actions/runs/46022331067).
+Post-merge main-branch CI for this portfolio update: [run #46028030533 — success](https://github.com/anasalsapi77-beep/Evently/actions/runs/46028030533).
 
 To run the app against an isolated local Supabase stack, copy .env.example to .env.local, provide a local Supabase URL and publishable key, then run:
 
