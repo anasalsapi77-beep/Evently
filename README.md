@@ -2,7 +2,7 @@
 
 Evently is an event discovery and ticket-booking application built with React, TypeScript, Vite, Supabase, and Stripe Connect.
 
-The Stripe Edge Functions pin Stripe Node SDK `23.2.0` and Stripe API `2026-11-18.endive`. The pre-GitHub owner checklist is in `docs/PRE_GITHUB_OWNER_ACTIONS.md`.
+The Stripe Edge Functions pin Stripe Node SDK `23.2.0` and Stripe API `2026-11-18.endive`. The private source repository is [anasalsapi77-beep/Evently](https://github.com/anasalsapi77-beep/Evently). GitHub Actions CI runs lint, tests, and the production build on pushes to `main` and pull requests.
 
 ## Requirements
 
@@ -14,13 +14,15 @@ The Stripe Edge Functions pin Stripe Node SDK `23.2.0` and Stripe API `2026-11-1
 
 1. Open the folder containing `package.json` in VS Code.
 2. Install dependencies with `npm.cmd ci`.
-3. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+3. For local backend development, start the local Supabase stack with `npx.cmd supabase start` and use its local API URL and publishable/anon key from `npx.cmd supabase status -o env`. Keep these local values in your uncommitted `.env.local` or the current shell session; do not point test activity at production.
 4. Run `npm.cmd run dev`.
-5. Run the full local preflight with `./scripts/preflight-release.ps1` before any repository or production release work.
+5. Run `npm.cmd run check` before committing. This runs Oxlint, Node tests, TypeScript, and the Vite production build.
+
+The local `supabase/seed.sql` file creates nine demo events and a demo organizer when you run `npx.cmd supabase db reset`. It is local development data only.
 
 ## Interface design
 
-All primary and secondary routes share the Evently visual system, with responsive layouts for desktop, tablet, and mobile. The design covers discovery, event details, account access and recovery, profile and Stripe settings, attendee bookings, organizer dashboards and booking management, admin moderation, and payment-result states. See `docs/INTERFACE_DESIGN.md` for the palette, typography, responsive behavior, and styling ownership.
+All primary and secondary routes share the Evently visual system, with responsive layouts for desktop, tablet, and mobile. The design covers discovery, event details, account access and recovery, profile and Stripe settings, attendee bookings, organizer dashboards and booking management, admin moderation, and payment-result states. Event cards use local category covers as a fallback when an organizer has not supplied an image. See `docs/INTERFACE_DESIGN.md` for the palette, typography, responsive behavior, and styling ownership.
 
 ## Main features
 
@@ -38,7 +40,7 @@ All primary and secondary routes share the Evently visual system, with responsiv
 
 ## Important configuration before paid sales
 
-Paid checkout is implemented in source, but it is **not active in a deployed environment until** all five Supabase Edge Functions are deployed, Stripe API and both webhook signing secrets plus production origin values are configured, both Stripe webhook destinations are verified, and end-to-end tests pass. Ticket/refund/cancellation email also requires Resend API credentials; Supabase Auth mail needs its own custom SMTP configuration. The connected database also has a longer migration history than this source archive; read the schema-drift warning in `supabase/README.md` before provisioning a clean environment. Use test mode first. Read:
+Paid checkout is implemented in source, but it is **not active in a deployed environment until** all five Supabase Edge Functions are deployed, Stripe API and both webhook signing secrets plus production origin values are configured, both Stripe webhook destinations are verified, and end-to-end tests pass. Ticket/refund/cancellation email also requires Resend API credentials; Supabase Auth mail needs its own custom SMTP configuration. Use Stripe test mode first. Read:
 
 - `docs/STRIPE_CONNECT_SETUP.md`
 - `docs/ADMIN_BOOTSTRAP.md`
@@ -50,8 +52,10 @@ The Stripe integration uses direct charges on each organizer's Accounts v2 conne
 
 ## Supabase schema caution
 
-The older partial `supabase/schema_snapshot.sql` from the original archive was removed because it was not a safe production baseline. The checked-in migration set still needs the missing historical baseline; read `supabase/README.md` before provisioning a new Supabase project.
+The repository currently contains 36 SQL migration files; the connected production migration history records 33 applied versions. Three local-only versions recreate schema objects already observed in production but have no corresponding production migration-history row. A local reset and seed pass, but that does not mean production history is reconciled. Read `supabase/README.md` and `docs/RELEASE_CHECKLIST.md` before any remote migration. Do not run `supabase db push`, migration repair, or remote reset as a shortcut.
 
 ## Production hosting
 
 This is a Vite static app. Build with `npm run build` and publish `dist/` to Vercel, Netlify, or another static host. Add only `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` to the frontend host. Never expose Stripe secret keys or Supabase service-role/secret keys through `VITE_*` environment variables.
+
+A successful build or CI run does not deploy the backend or authorize live ticket sales. Complete the owner-controlled release items in `docs/PRE_GITHUB_OWNER_ACTIONS.md` first.
