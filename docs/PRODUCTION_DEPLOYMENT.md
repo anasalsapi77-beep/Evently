@@ -2,7 +2,7 @@
 
 ## Current repository and verification state
 
-The source is stored in the private GitHub repository [anasalsapi77-beep/Evently](https://github.com/anasalsapi77-beep/Evently) on branch `main`. GitHub Actions CI run #1 completed successfully for commit `04240143625c31c45f9122463b7430553c24ed1c`. CI runs `npm ci` and `npm run check` (Oxlint, Node tests, TypeScript, and Vite build). A successful CI run validates source checks only; it does not deploy Supabase functions, configure external services, migrate production, or authorize live payments.
+The source is stored in the private GitHub repository [anasalsapi77-beep/Evently](https://github.com/anasalsapi77-beep/Evently) on branch `main`. GitHub Actions CI runs `npm ci`, type-checks all five Supabase Edge Function entrypoints with Deno, and runs `npm run check` (Oxlint, Node tests, TypeScript, and Vite build). A successful CI run validates source checks only; it does not deploy Supabase functions, configure external services, migrate production, or authorize live payments.
 
 ## 1. Frontend hosting
 
@@ -33,7 +33,7 @@ In Supabase Dashboard → Authentication → URL Configuration:
 
 In Authentication → Emails, configure a production SMTP provider (Resend SMTP is documented in `docs/EMAIL_SETUP.md`) and verify the sender domain. Set the From name/address, SPF, DKIM, and DMARC records with the mail provider. Test signup confirmation and password reset links end-to-end on the production domain. Evently's transactional ticket/refund/cancellation messages use the Resend API through the server-only `send-booking-email` helper; configure `RESEND_API_KEY` and `RESEND_FROM_EMAIL` in Supabase Edge Function Secrets. Supabase Auth SMTP and Evently transactional email are separate configuration paths; do not place SMTP or Resend credentials in the browser bundle.
 
-The latest connected-project security advisor check reports leaked-password protection disabled. Enable it in Authentication → Security, then re-check the advisor. Four RLS-without-policy INFO findings on payment/refund/webhook/email tables are intentional for the current server-only design. Keep the private schema unexposed in Supabase Data API settings and do not add broad browser policies to server-only tables.
+The connected organization is currently on Supabase Free. Supabase documents leaked-password protection as available on Pro and above, so this setting is not available on the current plan and the Security Advisor warning will remain unless the owner upgrades. Do not keep searching for a missing switch. On Free, use a strong minimum password length (12 characters is a reasonable target), the strongest available character requirements, and CAPTCHA/rate controls where available. If the plan is upgraded, configure leaked-password protection under Authentication → Sign In / Providers → Email, then re-run the Security Advisor. Four RLS-without-policy INFO findings on payment/refund/webhook/email tables are intentional for the current server-only design. Keep the private schema unexposed in Supabase Data API settings and do not add broad browser policies to server-only tables.
 
 ## 3. Database migration history and release safety
 
@@ -63,7 +63,7 @@ Follow every step in `docs/STRIPE_CONNECT_SETUP.md`:
 - Configure one snapshot webhook for payment/refund events and one thin V2 event notification endpoint for connected-account capability changes.
 - Test paid checkout, payment failure, expired sessions, partial/full refunds, event cancellation, webhook retries, and account capability disablement in Stripe test mode.
 
-At the latest project check, **none of the five Edge Functions were deployed**. Configure a trusted scheduler to invoke `process-email-outbox` every 5–10 minutes using the server-only `EMAIL_OUTBOX_CRON_SECRET`; the worker retries pending/failed transactional emails in bounded batches.
+At the 2026-11-27 read-only audit, **none of the five Edge Functions were deployed**. The available Stripe sandbox account was in Malaysia but had `details_submitted = false`, `charges_enabled = false`, `payouts_enabled = false`, no external payout account, and no webhook endpoints. It is not ready for checkout tests or live payments; the owner must complete the correct platform account's business/Connect setup and confirm Accounts v2 eligibility. Configure a trusted scheduler to invoke `process-email-outbox` every 5–10 minutes using the server-only `EMAIL_OUTBOX_CRON_SECRET`; the worker retries pending/failed transactional emails in bounded batches.
 
 The frontend is not sufficient to activate payments. Paid ticket sales must remain disabled until the payment and account webhook endpoints are deployed with matching signing secrets, the authenticated email/Connect functions are deployed, and test-mode payments/refunds pass.
 
@@ -75,7 +75,7 @@ The connected database currently has **zero admin profiles**. The project owner 
 
 1. Reconcile the three local-only migration versions against production and approve a migration-history/rollback plan.
 2. Configure the production host and HTTPS domain.
-3. Configure Supabase Auth redirect URLs, email SMTP, and leaked-password protection.
+3. Configure Supabase Auth redirect URLs and custom SMTP; use the Free-plan password-strength controls and consider Pro only if leaked-password protection is required.
 4. Confirm Stripe Connect eligibility; configure Stripe test mode, Edge Function secrets, and both webhook endpoints.
 5. Deploy and verify all five Edge Functions, then configure the trusted email-outbox scheduler.
 6. Run the payment, webhook, partial/full refund, late-payment, and cancellation test scenarios.
