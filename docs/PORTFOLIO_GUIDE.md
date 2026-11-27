@@ -1,0 +1,174 @@
+# Evently — Portfolio Review Guide
+
+This guide is for an engineer, recruiter, or hiring manager reviewing the source repository. It explains what to inspect first and distinguishes source implementation from functionality that has been deployed and tested with external services.
+
+## 1. Project snapshot
+
+Evently is an event discovery and booking platform built with React, TypeScript, Supabase, PostgreSQL, and a server-side Stripe Connect architecture.
+
+**Snapshot date: 27 November 2026**
+
+| Area | Status |
+|---|---|
+| React application and responsive UI | In source; production build passes CI |
+| Authentication and role-based routes | Implemented in application source |
+| PostgreSQL schema, RLS and RPC migrations | 36 migration files; local reset/seed previously passed |
+| Five Supabase Edge Functions | Source present; Deno type-check passes; none deployed to the connected production project |
+| Stripe Connect and webhook processing | Source present; connected test account is not yet enabled for charges/payouts; no end-to-end payment test |
+| Transactional email and retry worker | Source present; provider/domain/scheduler configuration still required |
+| Hosted demo | Not deployed |
+| CI | Latest recorded main-branch run passed |
+
+Do not interpret a successful build or type-check as evidence that a live payment, refund, email, or hosted demo has been verified.
+
+## 2. Suggested review order
+
+### Start with the product surface
+
+| Route | What to inspect |
+|---|---|
+| / | Event discovery, category filtering, search, responsive navigation, event cards |
+| /events/:id | Event detail, organizer context, ticket/booking actions |
+| /signup, /login | Account creation and sign-in |
+| /forgot-password, /reset-password | Password recovery states |
+| /profile | Authenticated profile and organizer settings |
+| /my-bookings | Attendee bookings, ticket state, refund totals |
+| /create-event | Organizer-only event creation |
+| /organizer-dashboard | Event management and organizer overview |
+| /organizer/events/:id/bookings | Attendee and booking management |
+| /payment/result | Server-verified payment result state |
+| /admin | Admin-only moderation and platform controls |
+
+The admin route requires an explicitly assigned administrator role. No demo admin account or credentials are published.
+
+### Follow the source
+
+- src/App.tsx: route map, lazy-loaded pages, and protected route boundaries
+- src/hooks/AuthProvider.tsx: authentication state
+- src/components/RequireAuth.tsx: authenticated route guard
+- src/components/RequireOrganizer.tsx: organizer role and self-service activation
+- src/components/RequireAdmin.tsx: admin route guard
+- src/pages/Home.tsx: event discovery and search
+- src/pages/EventDetails.tsx: event details and attendee booking flow
+- src/pages/OrganizerDashboard.tsx: organizer operations
+- src/pages/OrganizerEventBookings.tsx: booking and refund interface
+- supabase/migrations/: schema evolution, database constraints, RLS and RPCs
+- supabase/functions/: server-side integrations and trusted workflows
+- tests/release-preflight.test.mjs: regression and security-contract checks
+
+## 3. Main workflows
+
+### Attendee flow
+
+1. Discover published upcoming events.
+2. Search or filter by category.
+3. Open an event and review details.
+4. Authenticate and create a booking.
+5. Review booking status and ticket details in the attendee area.
+
+The local seed contains sample events for development. It does not create a public hosted demo or real customer accounts.
+
+### Organizer flow
+
+1. Register or sign in.
+2. Activate organizer access through the trusted become_organizer database function.
+3. Create, edit, and publish an event.
+4. Review bookings and attendee records.
+5. Use the server-side cancellation path for event cancellation and related payment handling.
+
+### Paid booking architecture (source implementation)
+
+1. The authenticated browser invokes the Stripe Connect Edge Function.
+2. The server checks the organizer's connected-account readiness and creates the Checkout flow.
+3. The browser return page waits for the server-confirmed booking/payment state.
+4. Stripe sends a signed event to the payment webhook.
+5. The webhook verifies the signature against the raw request body and processes events idempotently.
+6. Refund operations use a server-side refund ledger, explicit minor-unit amounts, and idempotency keys.
+
+The separate connected-account webhook handles organizer capability and requirements updates. These flows are present in source, but the required functions, secrets, Stripe webhook destinations, account readiness, and integration tests are not yet complete in the connected environment.
+
+## 4. Engineering decisions worth discussing
+
+### Authorization is enforced beyond the UI
+
+Frontend route guards improve navigation and user feedback, but they are not the security boundary. Database RLS, column privileges, RPC checks, and server-side ownership checks protect the underlying data and operations.
+
+### Payment records are server-only
+
+Payment transactions, refund records, Stripe webhook events, and transactional email logs are designed to be written/read by trusted server-side processes rather than exposed directly to browser roles.
+
+### Webhook handling is designed for retries
+
+The source includes signature verification, event idempotency, processing leases, and safe retry paths. These mechanisms address duplicate delivery and concurrent processing, but they still need runtime integration tests with Stripe test events.
+
+### Refund and cancellation paths are explicit
+
+Partial and full refunds use a per-refund ledger and amounts in the currency's minor unit. Late payment after a reservation has expired has a dedicated server-side handling path.
+
+### Email is decoupled from the request path
+
+Transactional messages use an outbox with retry metadata and an idempotent provider call. A scheduled worker processes pending messages in bounded batches.
+
+## 5. Run the quality checks
+
+Requirements: Node.js 22.12+; use the locked npm dependencies.
+
+~~~powershell
+npm.cmd ci
+npm.cmd run check
+~~~
+
+The check script runs Oxlint, Node tests, TypeScript, and a Vite production build.
+
+CI additionally runs Deno 2.9.8 type-checking for:
+- stripe-connect
+- stripe-webhook
+- stripe-account-webhook
+- send-booking-email
+- process-email-outbox
+
+Latest recorded main-branch CI: [run #46022331067 — success](https://github.com/anasalsapi77-beep/Evently/actions/runs/46022331067).
+
+To run the app against an isolated local Supabase stack, copy .env.example to .env.local, provide a local Supabase URL and publishable key, then run:
+
+~~~powershell
+npx.cmd supabase start
+npx.cmd supabase db reset
+npm.cmd run dev
+~~~
+
+**The database reset command is for a local development database only. Do not run it against production.**
+
+## 6. Current limitations and owner-controlled work
+
+- No publicly hosted frontend or reviewer demo account.
+- No Supabase Edge Function is deployed to the connected production project.
+- The Stripe test account inspected in the audit has charges_enabled=false and payouts_enabled=false; no webhook endpoints are configured.
+- Resend sender domain, DNS authentication, Supabase Auth SMTP, and the outbox scheduler still need configuration.
+- Three migration files have no matching production migration-ledger entries even though their corresponding objects were observed in the database. The production ledger must be reconciled with a reviewed rollback plan before remote migration work.
+- Legal policy copy still contains owner-specific placeholders and requires local legal review.
+- Administrator role assignment is intentionally left to the project owner.
+
+These limitations are not hidden because accurate disclosure is part of a credible engineering portfolio.
+
+## 7. Interview discussion prompts
+
+A reviewer can use Evently to discuss:
+- Designing role-aware workflows for attendees, organizers, and administrators
+- Choosing where authorization belongs: client routes, database RLS, RPCs, and Edge Functions
+- Handling asynchronous payment confirmation rather than trusting a browser redirect
+- Making webhooks safe under duplicate delivery and concurrent workers
+- Representing partial refunds and late payment with idempotent ledgers
+- Decoupling email delivery from booking requests with an outbox/retry worker
+- Building a CI pipeline that checks both frontend TypeScript and Deno Edge Function source
+
+## 8. Claims to avoid
+
+Until the owner-controlled release steps and external integration tests are complete, do not claim that Evently:
+- Is publicly live or accepts real ticket payments
+- Has verified production Stripe Checkout or refund flows
+- Has operational transactional email delivery
+- Has a fully configured administrator account
+- Has passed a production security review
+
+The repository demonstrates the implementation and its automated source checks. It does not yet demonstrate a completed production rollout.

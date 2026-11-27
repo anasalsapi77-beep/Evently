@@ -186,3 +186,13 @@ test("payment and webhook ledgers have no browser table privileges", async () =>
     assert.match(migration, new RegExp(`grant all on table public\\.${table} to service_role`, "i"));
   }
 });
+
+test("missing Supabase browser configuration produces setup guidance instead of a boot-time crash", async () => {
+  const service = await read("src/services/supabase.ts");
+  const app = await read("src/App.tsx");
+  assert.match(service, /export const isSupabaseConfigured/);
+  assert.match(service, /missing-supabase-publishable-key/);
+  assert.match(app, /if \(!isSupabaseConfigured\)/);
+  assert.match(app, /Connect Evently to Supabase/);
+  assert.match(app, /VITE_SUPABASE_PUBLISHABLE_KEY/);
+});
