@@ -196,3 +196,27 @@ test("missing Supabase browser configuration produces setup guidance instead of 
   assert.match(app, /Connect Evently to Supabase/);
   assert.match(app, /VITE_SUPABASE_PUBLISHABLE_KEY/);
 });
+
+
+test("static portfolio preview works without Supabase and never submits a real booking", async () => {
+  const app = await read("src/App.tsx");
+  const demo = await read("src/pages/PortfolioDemo.tsx");
+  const styles = await read("src/pages/PortfolioDemo.css");
+  assert.match(app, /if \(!isSupabaseConfigured\)[\s\S]*?path="\/setup"[\s\S]*?element=\{<PortfolioDemo \/>\}/);
+  assert.match(demo, /const sampleEvents: DemoEvent\[\]/);
+  assert.match(demo, /setCategory/);
+  assert.match(demo, /setFavoritesOnly/);
+  assert.match(demo, /setSelectedEvent/);
+  assert.match(demo, /Booking unavailable in preview/);
+  assert.match(demo, /No account, booking, or payment is created or stored/);
+  assert.doesNotMatch(demo, /from ["'][^"']*supabase/i);
+  assert.doesNotMatch(demo, /\.from\(|\.rpc\(|\.functions\.invoke\(/);
+  assert.match(styles, /@media \(max-width: 640px\)/);
+});
+
+
+test("Supabase CLI config is not pre-linked to the owner's production project", async () => {
+  const config = await read("supabase/config.toml");
+  assert.match(config, /^project_id = "evently-portfolio-local"$/m);
+  assert.doesNotMatch(config, /oudfegcgpooelvihxvlw/);
+});
