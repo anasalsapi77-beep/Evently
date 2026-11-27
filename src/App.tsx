@@ -14,6 +14,7 @@ import RequireOrganizer from "./components/RequireOrganizer";
 import RequireAdmin from "./components/RequireAdmin";
 import { isSupabaseConfigured } from "./services/supabase";
 
+const PortfolioDemo = lazy(() => import("./pages/PortfolioDemo"));
 const Home = lazy(() => import("./pages/Home"));
 const EventDetails = lazy(() => import("./pages/EventDetails"));
 const Login = lazy(() => import("./pages/Login"));
@@ -71,7 +72,24 @@ function SupabaseSetupNotice() {
 
 function App() {
   if (!isSupabaseConfigured) {
-    return <SupabaseSetupNotice />;
+    return (
+      <AppErrorBoundary>
+        <BrowserRouter>
+          <Suspense
+            fallback={
+              <div className="auth-loading" role="status">
+                Loading Evently preview...
+              </div>
+            }
+          >
+            <Routes>
+              <Route path="/setup" element={<SupabaseSetupNotice />} />
+              <Route path="*" element={<PortfolioDemo />} />
+            </Routes>
+          </Suspense>
+        </BrowserRouter>
+      </AppErrorBoundary>
+    );
   }
 
   return (
