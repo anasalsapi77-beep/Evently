@@ -1,8 +1,10 @@
 # Evently production deployment
 
-## 1. Frontend hosting
+## Current repository and verification state
 
-Use the latest source ZIP, extract it, and restore dependencies on the target operating system. The ZIP intentionally excludes `node_modules`, local environment files, and the stale `dist` folder. Do not copy the original Windows-built `node_modules` folder into a Linux deploy runner.
+The source is stored in the private GitHub repository [anasalsapi77-beep/Evently](https://github.com/anasalsapi77-beep/Evently) on branch `main`. GitHub Actions CI run #1 completed successfully for commit `04240143625c31c45f9122463b7430553c24ed1c`. CI runs `npm ci` and `npm run check` (Oxlint, Node tests, TypeScript, and Vite build). A successful CI run validates source checks only; it does not deploy Supabase functions, configure external services, migrate production, or authorize live payments.
+
+## 1. Frontend hosting
 
 Build the Vite application with Node.js 22.12 or later:
 
@@ -31,15 +33,25 @@ In Supabase Dashboard → Authentication → URL Configuration:
 
 In Authentication → Emails, configure a production SMTP provider (Resend SMTP is documented in `docs/EMAIL_SETUP.md`) and verify the sender domain. Set the From name/address, SPF, DKIM, and DMARC records with the mail provider. Test signup confirmation and password reset links end-to-end on the production domain. Evently's transactional ticket/refund/cancellation messages use the Resend API through the server-only `send-booking-email` helper; configure `RESEND_API_KEY` and `RESEND_FROM_EMAIL` in Supabase Edge Function Secrets. Supabase Auth SMTP and Evently transactional email are separate configuration paths; do not place SMTP or Resend credentials in the browser bundle.
 
-In Authentication → Security, enable leaked-password protection. The connected project's security advisor reported this control disabled at the time of the review.
+The latest connected-project security advisor check reports leaked-password protection disabled. Enable it in Authentication → Security, then re-check the advisor. Four RLS-without-policy INFO findings on payment/refund/webhook/email tables are intentional for the current server-only design. Keep the private schema unexposed in Supabase Data API settings and do not add broad browser policies to server-only tables.
 
-Keep the private schema unexposed in Supabase Data API settings. Keep RLS enabled on all exposed public tables. `payment_transactions` and `stripe_webhook_events` intentionally have no browser-facing policies; the trusted Edge Functions use the server-side Supabase secret key. Do not add broad public policies to those tables.
+## 3. Database migration history and release safety
 
-## 3. Database caution and release safety
+The repository contains **36 SQL migration files**. The connected production project's migration history currently records **33 applied versions** (read-only inspection, 2026-11-27).
 
-The old partial `supabase/schema_snapshot.sql` has been removed from this release bundle because it did not represent the complete live schema. The connected Evently database has a longer migration history than the 14 SQL migration files currently included in this source tree (34 applied records are currently present in the linked project, leaving 20 historical migration SQL files absent from this ZIP). **Do not restore the old snapshot or replay the partial migration set against the existing project.** Before using this repository to provision a clean project, export a complete baseline from the live database with the Supabase CLI/database backup workflow and reconcile the migration history first.
+Three local migration versions do not appear in production's recorded migration history:
 
-Use Supabase Dashboard → Advisors after schema changes. Review security and performance advisories. The four RLS-without-policy findings on payment/refund/webhook/email tables are expected for the current server-only design; do not add client access to silence them. Enable leaked password protection through Auth settings.
+- `20261126050800_create_public_event_organizers_view.sql`
+- `20261126061700_create_payment_foundation_tables.sql`
+- `20261126102000_add_event_currency_column.sql`
+
+These migrations were added so local reset can reconstruct schema objects that were already observed in production but did not have corresponding rows in its migration history. Read-only inspection confirmed that the production organizer view, payment foundation tables, and `public.events.currency` column already exist. The repository's local `npx supabase db reset` successfully applied all 36 migrations and ran the local seed.
+
+**Do not run `supabase db push`, `supabase migration repair`, or a remote reset against the connected production project as a shortcut.** Before any production migration, compare the exact live definitions with these three local files, determine the intended migration-history reconciliation, and document a reviewed rollback plan. A successful local reset does not prove that production migration history is reconciled.
+
+The local `supabase/seed.sql` creates nine demo events and a demo organizer for local development only. Never use this seed to populate production.
+
+The older partial `supabase/schema_snapshot.sql` was incomplete and is not a deployable baseline. Keep the `private` schema unexposed. Retain server-only RLS on `payment_transactions`, `payment_refunds`, `stripe_webhook_events`, and `transactional_email_log`.
 
 ## 4. Stripe production configuration
 
@@ -51,24 +63,26 @@ Follow every step in `docs/STRIPE_CONNECT_SETUP.md`:
 - Configure one snapshot webhook for payment/refund events and one thin V2 event notification endpoint for connected-account capability changes.
 - Test paid checkout, payment failure, expired sessions, partial/full refunds, event cancellation, webhook retries, and account capability disablement in Stripe test mode.
 
-Configure a trusted scheduler to invoke `process-email-outbox` every 5–10 minutes using the server-only `EMAIL_OUTBOX_CRON_SECRET`; the worker retries pending/failed transactional emails in bounded batches.
+At the latest project check, **none of the five Edge Functions were deployed**. Configure a trusted scheduler to invoke `process-email-outbox` every 5–10 minutes using the server-only `EMAIL_OUTBOX_CRON_SECRET`; the worker retries pending/failed transactional emails in bounded batches.
 
 The frontend is not sufficient to activate payments. Paid ticket sales must remain disabled until the payment and account webhook endpoints are deployed with matching signing secrets, the authenticated email/Connect functions are deployed, and test-mode payments/refunds pass.
 
 ## 5. First administrator
 
-The connected database had no `admin` profile at the time of review. The project owner must create their own normal account and assign the `admin` role from Supabase SQL Editor using `docs/ADMIN_BOOTSTRAP.md`. Do not add a public role selector or assign the admin role from the client.
+The connected database currently has **zero admin profiles**. The project owner must create their own normal account and assign the `admin` role from Supabase SQL Editor using `docs/ADMIN_BOOTSTRAP.md`. Confirm exactly one profile row is updated. Do not add a public role selector or assign the admin role from the client.
 
 ## 6. Deploy sequence
 
-1. Configure the production host and HTTPS domain.
-2. Configure Supabase Auth redirect URLs, email SMTP, and leaked-password protection.
-3. Configure Stripe Connect test mode, Edge Function secrets, and both webhook endpoints.
-4. Deploy and verify all five Edge Functions, then configure the trusted email-outbox scheduler.
-5. Run the payment, webhook, partial/full refund, and cancellation test scenarios.
-6. Assign the first admin through Supabase SQL Editor.
-7. Build and publish the frontend. Verify SPA routes and responsive layouts.
-8. Run the user, organizer, admin, booking, payment and refund smoke tests on the deployed domain.
-9. Only after Stripe approves the actual Connect configuration and test mode passes, replace test secrets with live secrets and create matching live-mode webhook endpoints.
+1. Reconcile the three local-only migration versions against production and approve a migration-history/rollback plan.
+2. Configure the production host and HTTPS domain.
+3. Configure Supabase Auth redirect URLs, email SMTP, and leaked-password protection.
+4. Confirm Stripe Connect eligibility; configure Stripe test mode, Edge Function secrets, and both webhook endpoints.
+5. Deploy and verify all five Edge Functions, then configure the trusted email-outbox scheduler.
+6. Run the payment, webhook, partial/full refund, late-payment, and cancellation test scenarios.
+7. Assign the first admin through Supabase SQL Editor.
+8. Complete legal/support details and local legal review.
+9. Build and publish the frontend. Verify SPA routes and responsive layouts.
+10. Run user, organizer, admin, booking, payment, and refund smoke tests on the deployed domain.
+11. Only after Stripe approves the actual Connect configuration and test mode passes, replace test secrets with live secrets and create matching live-mode webhook endpoints.
 
-A successful static frontend deployment does not mean Evently can accept live ticket payments. Payments remain unavailable until Stripe Connect is approved, server secrets exist, all five Edge Functions are deployed, webhook signatures validate, and the end-to-end live configuration has been verified.
+A successful static frontend deployment or GitHub CI run does not mean Evently can accept live ticket payments. Payments remain unavailable until Stripe Connect is approved, secrets exist, all five Edge Functions are deployed, webhook signatures validate, and the full end-to-end configuration has been verified.
