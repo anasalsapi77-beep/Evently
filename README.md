@@ -113,7 +113,13 @@ The browser never needs a Stripe secret key or Supabase service-role/secret key.
    npm.cmd run dev
    ~~~
 
-The local seed creates nine sample events and a demo organizer. They are development fixtures, not production customer data. If Supabase browser configuration is missing, Evently displays setup instructions rather than failing with a blank screen.
+The local seed creates nine sample events and a demo organizer. They are development fixtures, not production customer data. The static portfolio preview is available at the site root without any Supabase configuration. It uses local sample data and supports search, category filtering, favourites, and event-detail dialogs; it never creates accounts, bookings, or payments. Visit /setup to see the instructions for running the full Supabase-connected application. The hosted portfolio preview does not require a Supabase project or secrets.
+
+## Static portfolio preview
+
+The application root automatically opens a self-contained interactive portfolio preview when Supabase browser settings are absent. This lets a reviewer explore the interface without a database, API keys, or demo credentials. Search, category filters, favourites, and event-detail dialogs work entirely in the browser using clearly labelled sample content. Account creation, organizer actions, booking submission, and payments are deliberately disabled in this static preview.
+
+To run or host this preview, install dependencies and build as usual; do **not** add any environment variables. On Vercel, the existing rewrite serves the app shell for direct routes. The full connected application is available when valid Supabase public browser settings are supplied. The `/setup` route explains those settings.
 
 ## Quality checks
 
@@ -153,7 +159,7 @@ Further project documentation:
 ## Known release limitations
 
 The following are intentionally not represented as complete:
-- Public frontend hosting and a custom domain
+- Public frontend hosting and a custom domain (the self-contained static preview is now ready to host)
 - Deployment and runtime verification of the five Supabase Edge Functions
 - Stripe platform approval/configuration and test-mode payment, refund, and webhook flows
 - Verified sender domain, DNS records, Auth SMTP, and scheduled email worker
