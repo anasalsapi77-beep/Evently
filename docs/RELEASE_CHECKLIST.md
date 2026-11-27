@@ -29,7 +29,7 @@ This checklist records the current source, GitHub, database, and production read
 - [x] Reviewed `.gitignore`, environment-file exclusions, and release backup exclusions before the first commit.
 - [x] Source pushed to the `main` branch.
 - [x] GitHub Actions workflow added at `.github/workflows/ci.yml`.
-- [x] CI run #1 passed for commit `04240143625c31c45f9122463b7430553c24ed1c` on 2026-11-27. The job completed checkout, Node setup, `npm ci`, and `npm run check` successfully.
+- [x] CI workflow covers `npm ci`, Deno type-checking for all five Edge Function entrypoints, and `npm run check` (latest Deno-enhanced run is tracked in GitHub Actions).
 - [x] Local repository fast-forwarded from `origin/main`; working tree was clean after the pull.
 
 ## Supabase project work applied and verified
@@ -44,17 +44,17 @@ This checklist records the current source, GitHub, database, and production read
 ## Code checks completed
 
 - [x] Windows local `npm.cmd run check`: Oxlint 0 warnings/0 errors, Node tests 18/18, TypeScript project build, and Vite production build succeeded.
-- [x] GitHub Actions CI run #1 succeeded on commit `04240143625c31c45f9122463b7430553c24ed1c`.
+- [x] GitHub Actions CI run #1 succeeded on commit `04240143625c31c45f9122463b7430553c24ed1c`; Deno Edge Function type-checking was subsequently added to the workflow and must pass on the latest run.
 - [x] Nine local WebP event-category images were included in the Vite production bundle.
 
 ## External configuration still requires project-owner access
 
-- [ ] Confirm the actual Malaysian Stripe platform is approved for Connect Accounts v2 with the intended direct-charge, fee, and negative-balance model.
+- [ ] Complete the Stripe sandbox/platform account profile and confirm the actual Malaysian platform is approved for Connect Accounts v2 with the intended direct-charge, fee, and negative-balance model. The currently connected sandbox account has not completed business details, has charges/payouts disabled, and has no webhook endpoints.
 - [ ] Configure Stripe test-mode secret and the two separate webhook destinations/signing secrets (snapshot Checkout/refund; thin Accounts v2 events).
 - [ ] Configure `APP_BASE_URL` and `APP_ALLOWED_ORIGINS` using the chosen real domain.
 - [ ] Configure `RESEND_API_KEY`, verified `RESEND_FROM_EMAIL`, and `EMAIL_OUTBOX_CRON_SECRET`; schedule the outbox retry worker and verify SPF, DKIM, and DMARC.
 - [ ] Configure Supabase Auth custom SMTP separately from transactional Resend email; test signup confirmation and password reset redirects.
-- [ ] Enable leaked-password protection and configure suitable CAPTCHA/rate limits in Supabase Auth.
+- [ ] Current organization is on Supabase Free, which does not include leaked-password protection (available on Pro+). Set strong password length/requirements and available CAPTCHA/rate limits now; decide whether to upgrade before launch if leaked-password protection is required.
 - [ ] Create the owner's normal account and assign the first admin role via trusted Supabase SQL Editor using the exact account email.
 - [ ] Complete legal copy placeholders using the platform's actual legal entity, address, support channel, policy dates, cancellation/refund terms, and governing law; obtain appropriate legal review.
 - [ ] Confirm real support contact details and operating policy.
