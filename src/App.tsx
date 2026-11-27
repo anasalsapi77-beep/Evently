@@ -12,6 +12,7 @@ import AppErrorBoundary from "./components/AppErrorBoundary";
 import RequireAuth from "./components/RequireAuth";
 import RequireOrganizer from "./components/RequireOrganizer";
 import RequireAdmin from "./components/RequireAdmin";
+import { isSupabaseConfigured } from "./services/supabase";
 
 const Home = lazy(() => import("./pages/Home"));
 const EventDetails = lazy(() => import("./pages/EventDetails"));
@@ -41,91 +42,128 @@ function NotFound() {
   );
 }
 
+function SupabaseSetupNotice() {
+  return (
+    <main className="supabase-setup-page" role="status">
+      <section className="supabase-setup-card">
+        <span className="supabase-setup-kicker">LOCAL SETUP REQUIRED</span>
+        <h1>Connect Evently to Supabase</h1>
+        <p>
+          The frontend is built, but this environment has no valid Supabase
+          browser configuration. Add the public project settings to run the app.
+        </p>
+        <ol>
+          <li>Copy <code>.env.example</code> to <code>.env.local</code>.</li>
+          <li>
+            Set <code>VITE_SUPABASE_URL</code> and{" "}
+            <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> to your project values.
+          </li>
+          <li>Restart the Vite development server or rebuild the app.</li>
+        </ol>
+        <p className="supabase-setup-security">
+          Use only the publishable key in the browser. Never put a service-role,
+          secret, Stripe, or email-provider key in a VITE_ variable.
+        </p>
+      </section>
+    </main>
+  );
+}
+
 function App() {
+  if (!isSupabaseConfigured) {
+    return <SupabaseSetupNotice />;
+  }
+
   return (
     <AppErrorBoundary>
       <AuthProvider>
         <BrowserRouter>
-        <Suspense fallback={<div className="auth-loading" role="status">Loading Evently...</div>}>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/events/:id" element={<EventDetails />} />
+          <Suspense
+            fallback={
+              <div className="auth-loading" role="status">
+                Loading Evently...
+              </div>
+            }
+          >
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/events/:id" element={<EventDetails />} />
 
-            <Route
-              path="/create-event"
-              element={
-                <RequireOrganizer>
-                  <CreateEvent />
-                </RequireOrganizer>
-              }
-            />
-            <Route
-              path="/organizer/events/:id/edit"
-              element={
-                <RequireOrganizer>
-                  <CreateEvent />
-                </RequireOrganizer>
-              }
-            />
-            <Route
-              path="/organizer-dashboard"
-              element={
-                <RequireOrganizer>
-                  <OrganizerDashboard />
-                </RequireOrganizer>
-              }
-            />
-            <Route
-              path="/organizer/events/:id/bookings"
-              element={
-                <RequireOrganizer>
-                  <OrganizerEventBookings />
-                </RequireOrganizer>
-              }
-            />
-            <Route
-              path="/admin"
-              element={
-                <RequireAdmin>
-                  <AdminDashboard />
-                </RequireAdmin>
-              }
-            />
+              <Route
+                path="/create-event"
+                element={
+                  <RequireOrganizer>
+                    <CreateEvent />
+                  </RequireOrganizer>
+                }
+              />
+              <Route
+                path="/organizer/events/:id/edit"
+                element={
+                  <RequireOrganizer>
+                    <CreateEvent />
+                  </RequireOrganizer>
+                }
+              />
+              <Route
+                path="/organizer-dashboard"
+                element={
+                  <RequireOrganizer>
+                    <OrganizerDashboard />
+                  </RequireOrganizer>
+                }
+              />
+              <Route
+                path="/organizer/events/:id/bookings"
+                element={
+                  <RequireOrganizer>
+                    <OrganizerEventBookings />
+                  </RequireOrganizer>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <RequireAdmin>
+                    <AdminDashboard />
+                  </RequireAdmin>
+                }
+              />
 
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<SignUp />} />
-            <Route path="/forgot-password" element={<ForgotPassword />} />
-            <Route path="/reset-password" element={<ResetPassword />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/signup" element={<SignUp />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
 
-            <Route
-              path="/profile"
-              element={
-                <RequireAuth>
-                  <ProfilePage />
-                </RequireAuth>
-              }
-            />
-            <Route
-              path="/my-bookings"
-              element={
-                <RequireAuth>
-                  <MyBookings />
-                </RequireAuth>
-              }
-            />
-            <Route path="/legal/:document" element={<LegalPage />} />
-            <Route
-              path="/payment/result"
-              element={
-                <RequireAuth>
-                  <PaymentResult />
-                </RequireAuth>
-              }
-            />
+              <Route
+                path="/profile"
+                element={
+                  <RequireAuth>
+                    <ProfilePage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/my-bookings"
+                element={
+                  <RequireAuth>
+                    <MyBookings />
+                  </RequireAuth>
+                }
+              />
+              <Route path="/legal/:document" element={<LegalPage />} />
+              <Route
+                path="/payment/result"
+                element={
+                  <RequireAuth>
+                    <PaymentResult />
+                  </RequireAuth>
+                }
+              />
 
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
         </BrowserRouter>
       </AuthProvider>
     </AppErrorBoundary>
