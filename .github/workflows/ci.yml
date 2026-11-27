@@ -16,9 +16,9 @@ concurrency:
 
 jobs:
   quality:
-    name: Lint, tests, and production build
+    name: Lint, tests, Edge Function type-check, and production build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -32,5 +32,19 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
-      - name: Run release checks
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.8
+
+      - name: Type-check Supabase Edge Functions
+        run: |
+          deno check \
+            supabase/functions/stripe-connect/index.ts \
+            supabase/functions/stripe-webhook/index.ts \
+            supabase/functions/stripe-account-webhook/index.ts \
+            supabase/functions/send-booking-email/index.ts \
+            supabase/functions/process-email-outbox/index.ts
+
+      - name: Run frontend release checks
         run: npm run check
