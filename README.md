@@ -129,7 +129,7 @@ This runs:
 3. TypeScript project build
 4. Vite production build
 
-GitHub Actions also runs Deno type-checking against all five Edge Function entrypoints. The latest recorded CI run on the repository head passed: [CI run #46022331067](https://github.com/anasalsapi77-beep/Evently/actions/runs/46022331067).
+GitHub Actions also runs Deno type-checking against all five Edge Function entrypoints. The portfolio changes passed pull-request validation, and the post-merge main-branch run passed: [CI run #46028030533](https://github.com/anasalsapi77-beep/Evently/actions/runs/46028030533).
 
 A successful CI run verifies static checks and the build; it does not replace runtime, integration, security, or payment-provider testing.
 
