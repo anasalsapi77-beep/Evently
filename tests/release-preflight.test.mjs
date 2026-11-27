@@ -213,3 +213,10 @@ test("static portfolio preview works without Supabase and never submits a real b
   assert.doesNotMatch(demo, /\.from\(|\.rpc\(|\.functions\.invoke\(/);
   assert.match(styles, /@media \(max-width: 640px\)/);
 });
+
+
+test("Supabase CLI config is not pre-linked to the owner's production project", async () => {
+  const config = await read("supabase/config.toml");
+  assert.match(config, /^project_id = "evently-portfolio-local"$/m);
+  assert.doesNotMatch(config, /oudfegcgpooelvihxvlw/);
+});
