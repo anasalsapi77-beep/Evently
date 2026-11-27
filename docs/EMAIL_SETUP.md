@@ -54,7 +54,7 @@ In Supabase Dashboard → Authentication:
 - Review and brand the Confirm signup, Reset password, Email change, and Invite user templates. Keep security links intact.
 - Enable email confirmations according to the site's signup policy.
 - Verify that password reset returns to the deployed site, restores a session, and allows `updateUser` to set the new password.
-- Enable leaked-password protection and configure CAPTCHA/rate limits to reduce automated signup abuse.
+- **Supabase Free plan limitation:** leaked-password protection is not included on Free; Supabase documents it as available on Pro and above. The current Evently organization is on Free, so do not look for a switch that will not be available. Set a strong minimum length (12 characters is a reasonable target), require the strongest character mix available, and configure CAPTCHA/rate limits where available. After an owner-approved upgrade to Pro or above, enable leaked-password protection under **Authentication → Sign In / Providers → Email** and re-run the Security Advisor.
 
 ## 5. Verify email delivery
 
