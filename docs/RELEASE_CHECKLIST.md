@@ -44,7 +44,7 @@ This checklist records the current source, GitHub, database, and production read
 ## Code checks completed
 
 - [x] Windows local `npm.cmd run check`: Oxlint 0 warnings/0 errors, Node tests 18/18, TypeScript project build, and Vite production build succeeded.
-- [x] GitHub Actions CI run #1 succeeded on commit `04240143625c31c45f9122463b7430553c24ed1c`; Deno Edge Function type-checking was subsequently added to the workflow and must pass on the latest run.
+- [x] GitHub Actions CI run #15 succeeded on commit `5cd7eda49ca1fa786738e80f0a5a800d7861d765`; checkout, Node setup, `npm ci`, Deno setup, Deno type-checking for all five Edge Functions, and `npm run check` all passed.
 - [x] Nine local WebP event-category images were included in the Vite production bundle.
 
 ## External configuration still requires project-owner access
@@ -61,7 +61,7 @@ This checklist records the current source, GitHub, database, and production read
 
 ## Runtime and end-to-end verification still required
 
-- [ ] Run Deno checks/tests for all five Edge Functions with project-specific environment (never commit secrets).
+- [x] Static Deno type-check passed for all five Edge Function entrypoints in CI. Runtime integration tests using project-specific secrets and webhook events remain pending; never commit secrets.
 - [ ] Deploy the five Edge Functions only after all required secrets are configured; none were deployed at the latest project check.
 - [ ] Complete Stripe Test Mode end-to-end: organizer onboarding, direct charge, success/failure/expiry, webhook retries/duplicates, late payment auto-refund, partial refund followed by remaining-balance refund, event cancellation, and disabled account capabilities.
 - [ ] Complete SMTP/Resend email receipt tests and inspect outbox/provider delivery logs.
