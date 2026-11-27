@@ -149,6 +149,7 @@ Start with [the portfolio review guide](docs/PORTFOLIO_GUIDE.md) for:
 - Suggested technical topics to discuss in an interview
 
 Further project documentation:
+- [Portfolio security review](docs/PORTFOLIO_SECURITY_REVIEW.md)
 - [Interface design](docs/INTERFACE_DESIGN.md)
 - [Stripe Connect setup and test plan](docs/STRIPE_CONNECT_SETUP.md)
 - [Email setup](docs/EMAIL_SETUP.md)
@@ -163,7 +164,7 @@ The following are intentionally not represented as complete:
 - Deployment and runtime verification of the five Supabase Edge Functions
 - Stripe platform approval/configuration and test-mode payment, refund, and webhook flows
 - Verified sender domain, DNS records, Auth SMTP, and scheduled email worker
-- Reconciliation of three production migration-history entries before any remote migration operation
+- Reconciliation of three production migration-history entries before any remote migration operation (not needed for the static preview)
 - Owner-supplied legal entity, contact, fee, refund, and governing-law details
 - Administrator role assignment (kept owner-controlled)
 
