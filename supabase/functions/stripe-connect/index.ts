@@ -113,7 +113,7 @@ async function stripeV2Request<T>(
   const response = await fetch(`https://api.stripe.com${path}`, {
     method,
     headers,
-    ...(payload && method !== "GET" && method !== "HEAD" ? { body: JSON.stringify(payload) } : {}),
+    ...(payload && method !== "GET" ? { body: JSON.stringify(payload) } : {}),
   });
   const result = await response.json().catch(() => ({})) as {
     error?: { message?: string; code?: string };
