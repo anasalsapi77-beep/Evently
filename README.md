@@ -1,61 +1,174 @@
 # Evently
 
-Evently is an event discovery and ticket-booking application built with React, TypeScript, Vite, Supabase, and Stripe Connect.
+**Evently** is a full-stack event discovery and ticket-booking portfolio project. It brings together a responsive React experience, a Supabase-backed application model, organizer workflows, and a source-level Stripe Connect payment architecture.
 
-The Stripe Edge Functions pin Stripe Node SDK `23.2.0` and Stripe API `2026-11-18.endive`. The private source repository is [anasalsapi77-beep/Evently](https://github.com/anasalsapi77-beep/Evently). GitHub Actions CI runs lint, tests, and the production build on pushes to `main` and pull requests.
+> **Honest project status — 27 November 2026:** The application source, database migrations, Edge Function source, and CI checks are in the repository. The frontend is not publicly hosted, none of the five Supabase Edge Functions are deployed, and the connected Stripe test account is not yet enabled for charges or payouts. Paid checkout, refunds, and transactional email are therefore **implemented in source but not verified end to end in a deployed environment**. This repository must not be presented as a live ticketing service.
 
-## Requirements
+## At a glance
 
-- Node.js 22.12 or later
-- A Supabase project with the Evently database schema, RLS policies, and Auth configured
-- A Stripe Connect platform account that is approved for the account country and intended charge model (required for paid ticket checkout)
+- **Product:** Event discovery, attendee bookings, and organizer event management
+- **Frontend:** React 19, TypeScript, Vite 8, React Router
+- **Backend:** Supabase Auth, PostgreSQL, Row Level Security, SQL RPCs, and Edge Functions
+- **Payments:** Stripe Connect Accounts v2 integration source, signed webhooks, refund ledger
+- **Quality:** Oxlint, Node test suite, TypeScript build, Deno type-checking in GitHub Actions
+- **Design:** Responsive desktop, tablet, and mobile interface
 
-## Local setup (Windows PowerShell)
+## Product capabilities
 
-1. Open the folder containing `package.json` in VS Code.
-2. Install dependencies with `npm.cmd ci`.
-3. For local backend development, start the local Supabase stack with `npx.cmd supabase start` and use its local API URL and publishable/anon key from `npx.cmd supabase status -o env`. Keep these local values in your uncommitted `.env.local` or the current shell session; do not point test activity at production.
-4. Run `npm.cmd run dev`.
-5. Run `npm.cmd run check` before committing. This runs Oxlint, Node tests, TypeScript, and the Vite production build.
+### Attendee experience
+- Discover published upcoming events, search by title/location, and filter by category
+- Browse event details and organizer information
+- Sign up, sign in, reset a password, and manage a profile
+- Save favorites and review personal bookings
+- Use booking confirmation and payment-result states
 
-The local `supabase/seed.sql` file creates nine demo events and a demo organizer when you run `npx.cmd supabase db reset`. It is local development data only.
+### Organizer experience
+- Activate organizer access through a database-backed role transition
+- Create, edit, publish, and manage events
+- Review attendees and booking details
+- Use cancellation workflows with server-side payment/refund orchestration in the source
 
-## Interface design
+### Platform and backend engineering
+- Route guards for authenticated, organizer, and administrator areas
+- Database constraints, RPCs, and Row Level Security policies
+- Server-only payment, refund, and webhook ledgers
+- Stripe webhook signature verification, idempotency, and processing leases
+- Transactional email outbox with retry metadata and an idempotent Resend integration
+- Separate Stripe payment and connected-account webhook handlers
 
-All primary and secondary routes share the Evently visual system, with responsive layouts for desktop, tablet, and mobile. The design covers discovery, event details, account access and recovery, profile and Stripe settings, attendee bookings, organizer dashboards and booking management, admin moderation, and payment-result states. Event cards use local category covers as a fallback when an organizer has not supplied an image. See `docs/INTERFACE_DESIGN.md` for the palette, typography, responsive behavior, and styling ownership.
+The payment and email items above describe code in this repository; they are not claims of successful production deployment or live transactions.
 
-## Main features
+## Technology
 
-- Email sign-up/sign-in, password reset, profile management, and sign-out
-- Event discovery, search, categories, MYR/USD display, and persistent favorites
-- Notifications for booking and event updates
-- Organizer self-service activation, event creation/editing/publishing, and an organizer dashboard
-- Free bookings and ticket codes
-- Stripe Connect Accounts v2 direct-charge Checkout for paid bookings, with server-side snapshot webhook confirmation
-- Organizer-owned full Stripe Dashboard accounts, hosted onboarding, capability checks, booking lists, amount-based partial/full refunds, and event cancellation/refund orchestration
-- Separate thin Accounts v2 webhook handling for organizer capability and requirements changes
-- Idempotent per-refund ledger for partial/full refunds (including late payment after reservation expiry) and transactional email outbox for ticket, refund, and cancellation notifications, with a scheduled retry worker
-- Payment result page that waits for verified server-side payment status
-- Admin panel for user roles, event moderation, and organizer payment-readiness monitoring
+| Area | Tools |
+|---|---|
+| UI | React 19, TypeScript, React Router, Lucide |
+| Build | Vite 8, npm |
+| Styling | CSS design system, responsive component styles |
+| Data and identity | Supabase Auth, PostgreSQL, Row Level Security |
+| Server-side workflows | Supabase Edge Functions, Deno |
+| Payments | Stripe Connect Accounts v2 |
+| Transactional email | Resend API, database outbox and retry worker |
+| Quality checks | Oxlint, Node.js test runner, TypeScript, Vite build, deno check |
+| CI | GitHub Actions |
 
-## Important configuration before paid sales
+## Architecture
 
-Paid checkout is implemented in source, but it is **not active in a deployed environment until** all five Supabase Edge Functions are deployed, Stripe API and both webhook signing secrets plus production origin values are configured, both Stripe webhook destinations are verified, and end-to-end tests pass. Ticket/refund/cancellation email also requires Resend API credentials; Supabase Auth mail needs its own custom SMTP configuration. Use Stripe test mode first. Read:
+~~~text
+Browser (React + TypeScript)
+        |
+        | Supabase client using the public publishable key
+        v
+Supabase Auth + PostgreSQL
+        |
+        | RLS policies, constraints, trusted RPCs
+        |
+        +---- Supabase Edge Functions
+        |         |
+        |         +---- Stripe Connect / Checkout
+        |         +---- Stripe payment webhooks
+        |         +---- Stripe connected-account webhooks
+        |         +---- Booking email endpoint
+        |         +---- Scheduled email outbox worker
+        |
+        +---- Server-only payment, refund, webhook and email records
+~~~
 
-- `docs/STRIPE_CONNECT_SETUP.md`
-- `docs/ADMIN_BOOTSTRAP.md`
-- `docs/PRODUCTION_DEPLOYMENT.md`
-- `docs/EMAIL_SETUP.md`
-- `docs/RELEASE_CHECKLIST.md`
+The browser never needs a Stripe secret key or Supabase service-role/secret key. Payment and webhook ledgers are designed for server-side access, while user-facing data access is controlled through RLS and narrowly scoped RPCs.
 
-The Stripe integration uses direct charges on each organizer's Accounts v2 connected account with a full Stripe Dashboard and Stripe-managed fees/loss responsibility. Confirm that this Connect configuration is enabled for the Malaysian platform before live mode. Evently does not add an application fee in this initial implementation.
+## Run locally
 
-## Supabase schema caution
+### Requirements
+- Node.js **22.12 or later** (the CI workflow uses the version in .nvmrc)
+- npm
+- Supabase CLI and Docker Desktop for the local database/auth stack
 
-The repository currently contains 36 SQL migration files; the connected production migration history records 33 applied versions. Three local-only versions recreate schema objects already observed in production but have no corresponding production migration-history row. A local reset and seed pass, but that does not mean production history is reconciled. Read `supabase/README.md` and `docs/RELEASE_CHECKLIST.md` before any remote migration. Do not run `supabase db push`, migration repair, or remote reset as a shortcut.
+### Setup (Windows PowerShell)
 
-## Production hosting
+1. Clone the repository and open its folder.
+2. Install the locked dependencies:
 
-This is a Vite static app. Build with `npm run build` and publish `dist/` to Vercel, Netlify, or another static host. Add only `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` to the frontend host. Never expose Stripe secret keys or Supabase service-role/secret keys through `VITE_*` environment variables.
+   ~~~powershell
+   npm.cmd ci
+   ~~~
 
-A successful build or CI run does not deploy the backend or authorize live ticket sales. Complete the owner-controlled release items in `docs/PRE_GITHUB_OWNER_ACTIONS.md` first.
+3. Create the local browser configuration file:
+
+   ~~~powershell
+   Copy-Item .env.example .env.local
+   ~~~
+
+4. Replace the sample values in .env.local with your **Supabase project URL** and **publishable key**. Never put a service-role key, Supabase secret key, Stripe secret, or email-provider key in a VITE_ variable.
+5. For an isolated local backend, start Supabase and apply the local migrations/seed:
+
+   ~~~powershell
+   npx.cmd supabase start
+   npx.cmd supabase db reset
+   ~~~
+
+   **Warning:** supabase db reset rebuilds the selected local database and reapplies the local seed. Do not point this command at a production project.
+6. Start the frontend:
+
+   ~~~powershell
+   npm.cmd run dev
+   ~~~
+
+The local seed creates nine sample events and a demo organizer. They are development fixtures, not production customer data. If Supabase browser configuration is missing, Evently displays setup instructions rather than failing with a blank screen.
+
+## Quality checks
+
+Run the frontend checks:
+
+~~~powershell
+npm.cmd run check
+~~~
+
+This runs:
+1. Oxlint
+2. Node.js tests
+3. TypeScript project build
+4. Vite production build
+
+GitHub Actions also runs Deno type-checking against all five Edge Function entrypoints. The latest recorded CI run on the repository head passed: [CI run #46022331067](https://github.com/anasalsapi77-beep/Evently/actions/runs/46022331067).
+
+A successful CI run verifies static checks and the build; it does not replace runtime, integration, security, or payment-provider testing.
+
+## Reviewer guide
+
+Start with [the portfolio review guide](docs/PORTFOLIO_GUIDE.md) for:
+- A route-by-route product walkthrough
+- The attendee, organizer, and payment workflows
+- Key backend/security design choices
+- What is verified versus still awaiting owner configuration
+- Suggested technical topics to discuss in an interview
+
+Further project documentation:
+- [Interface design](docs/INTERFACE_DESIGN.md)
+- [Stripe Connect setup and test plan](docs/STRIPE_CONNECT_SETUP.md)
+- [Email setup](docs/EMAIL_SETUP.md)
+- [Production deployment guide](docs/PRODUCTION_DEPLOYMENT.md)
+- [Release checklist](docs/RELEASE_CHECKLIST.md)
+- [Supabase schema notes](supabase/README.md)
+
+## Known release limitations
+
+The following are intentionally not represented as complete:
+- Public frontend hosting and a custom domain
+- Deployment and runtime verification of the five Supabase Edge Functions
+- Stripe platform approval/configuration and test-mode payment, refund, and webhook flows
+- Verified sender domain, DNS records, Auth SMTP, and scheduled email worker
+- Reconciliation of three production migration-history entries before any remote migration operation
+- Owner-supplied legal entity, contact, fee, refund, and governing-law details
+- Administrator role assignment (kept owner-controlled)
+
+These tasks need real account ownership, secrets, business/legal facts, or explicit production approval. They are documented rather than simulated.
+
+## Security and disclosure
+
+- Only the Supabase URL and publishable key belong in frontend environment variables.
+- Keep Supabase service-role/secret keys, Stripe secret keys, webhook signing secrets, Resend keys, and cron secrets in the relevant server-side secret store.
+- Do not use production credentials with the local seed/reset workflow.
+- Do not run supabase db push, migration repair, or a remote reset as a shortcut; review the production migration history and rollback plan first.
+- Legal pages are drafts for owner review and are not approved legal terms.
+
+Evently is a portfolio project in pre-release state. Please evaluate the implementation and the verified checks separately from the owner-controlled deployment steps above.
