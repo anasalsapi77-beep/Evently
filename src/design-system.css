@@ -31,7 +31,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .create-event-button, .primary-button, .search-submit { border-radius: 13px; background: linear-gradient(115deg,#8067ed,#6247d3); box-shadow: 0 7px 18px rgba(105,78,213,.17); }
 .create-event-button { min-height: 44px; padding: 0 17px; }
 .hero { min-height: clamp(500px,54vw,650px); padding: clamp(54px,7vw,90px) clamp(24px,10vw,150px); }
-.hero-overlay { background: radial-gradient(circle at 75% 22%,rgba(129,94,244,.28),transparent 32rem),linear-gradient(90deg,rgba(20,17,39,.97) 0%,rgba(24,20,47,.83) 51%,rgba(34,24,64,.22) 100%),url("https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=2000") center 45%/cover; }
+.hero-overlay { background: radial-gradient(circle at 75% 22%,rgba(129,94,244,.28),transparent 32rem),linear-gradient(90deg,rgba(20,17,39,.97) 0%,rgba(24,20,47,.83) 51%,rgba(34,24,64,.22) 100%),url("./assets/event-covers/festival.webp") center 45%/cover; }
 .hero h1 { max-width: 780px; text-wrap: balance; }
 .hero h1 span { color: #c1adff; }
 .hero-content>p { color: #e1ddec; }

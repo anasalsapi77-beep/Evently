@@ -4,9 +4,10 @@ import { ArrowLeft, CalendarDays, MapPin, RefreshCw, Ticket, XCircle } from "luc
 import { useAuth } from "../hooks/AuthProvider";
 import { supabase } from "../services/supabase";
 import { formatCurrency } from "../services/format";
+import EventImage from "../components/EventImage";
 
 type EventSummary = {
-  title: string; starts_at: string; venue_name: string | null; city: string | null;
+  title: string; category: string; starts_at: string; venue_name: string | null; city: string | null;
   image_url: string | null; status: string; currency: string;
 } | null;
 type BookingRow = {
@@ -16,7 +17,6 @@ type BookingRow = {
 };
 type PaymentState = { booking_id: string; payment_status: string; amount_subunits: number; refunded_amount_subunits: number; currency: string };
 
-const fallbackImage = "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=900";
 const CANCELLATION_NOTICE_MS = 48 * 60 * 60 * 1000;
 
 function formatDate(value: string) {
@@ -43,7 +43,7 @@ function MyBookings() {
       const [bookingResult, paymentResult] = await Promise.all([
         supabase.from("bookings").select(`
           id, event_id, quantity, unit_price, total_price, status, ticket_code, created_at, expires_at,
-          event:events!bookings_event_id_fkey (title, starts_at, venue_name, city, image_url, status, currency)
+          event:events!bookings_event_id_fkey (title, category, starts_at, venue_name, city, image_url, status, currency)
         `).eq("user_id", user.id).order("created_at", { ascending: false }),
         supabase.rpc("get_my_booking_payment_totals"),
       ]);
@@ -113,7 +113,7 @@ function MyBookings() {
             const cancellationWindowClosed = booking.status === "confirmed" && booking.event?.status === "published" && Number.isFinite(startTime) && startTime <= Date.now() + CANCELLATION_NOTICE_MS;
             const paymentStatus = paymentStates[booking.id]?.payment_status ?? (isPaid ? "pending" : "not_required");
             return <article className="my-booking-card" key={booking.id}>
-              <img src={booking.event?.image_url || fallbackImage} alt={booking.event?.title || "Event"} />
+              <EventImage src={booking.event?.image_url} category={booking.event?.category} alt={booking.event?.title || "Event"} />
               <div className="my-booking-details">
                 <div className="my-booking-title-row"><div><span className={`my-booking-status ${booking.status}`}>{booking.status}</span>{isPaid && <span className={`my-booking-payment-status ${paymentStatus}`}>{paymentStatus.replaceAll("_", " ")}</span>}<h2>{booking.event?.title || "Event details unavailable"}</h2></div><strong className="my-booking-total">{formatCurrency(booking.total_price, booking.event?.currency ?? "MYR")}</strong></div>
                 {booking.event && <div className="my-booking-meta"><span><CalendarDays size={15} /> {formatDate(booking.event.starts_at)}</span><span><MapPin size={15} /> {[booking.event.venue_name, booking.event.city].filter(Boolean).join(", ") || "Location unavailable"}</span></div>}

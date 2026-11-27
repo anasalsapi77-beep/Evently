@@ -1,5 +1,9 @@
 project_id = "oudfegcgpooelvihxvlw"
 
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
 [functions.stripe-connect]
 verify_jwt = true
 

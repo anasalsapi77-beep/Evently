@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { supabase } from "../services/supabase";
 import { formatCurrency } from "../services/format";
+import EventImage from "../components/EventImage";
 import "./EventDetails.css";
 
 type EventDetailsData = {
@@ -26,13 +27,10 @@ type EventDetailsData = {
     location: string;
     price: number;
     currency: "MYR" | "USD";
-    image: string;
+    image: string | null;
     description: string;
     organizer: string;
 };
-
-const defaultEventImage =
-    "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1500";
 
 function EventDetails() {
     const { id } = useParams();
@@ -145,7 +143,7 @@ function EventDetails() {
                     location: location || "Location to be announced",
                     price: Number(data.price),
                     currency: data.currency === "USD" ? "USD" : "MYR",
-                    image: data.image_url || defaultEventImage,
+                    image: data.image_url,
                     description: data.description,
                     organizer: organizerName,
                 });
@@ -301,10 +299,12 @@ function EventDetails() {
                 </div>
 
                 <section className="detail-hero">
-                    <img
+                    <EventImage
                         src={event.image}
+                        category={event.category}
                         alt={event.title}
                         className="detail-hero-image"
+                        loading="eager"
                     />
 
                     <div className="detail-hero-overlay" />

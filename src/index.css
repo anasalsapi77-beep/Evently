@@ -173,7 +173,7 @@ input:focus-visible {
   z-index: -1;
   background:
     linear-gradient(90deg, rgba(20, 17, 39, 0.96) 0%, rgba(24, 20, 47, 0.84) 48%, rgba(34, 24, 64, 0.26) 100%),
-    url("https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=2000") center 45% / cover;
+    url("./assets/event-covers/festival.webp") center 45% / cover;
 }
 
 .hero-content {
@@ -822,7 +822,7 @@ input:focus-visible {
   .hero-overlay {
     background:
       linear-gradient(90deg, #141127f0, #18142fbd),
-      url("https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1200") center / cover;
+      url("./assets/event-covers/festival.webp") center / cover;
   }
 
   .hero h1 {
@@ -962,7 +962,7 @@ input:focus-visible {
   color: #ffffff;
   background:
     linear-gradient(135deg, rgba(25, 20, 51, .94), rgba(58, 39, 112, .84)),
-    url("https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1400") center / cover;
+    url("./assets/event-covers/music.webp") center / cover;
 }
 
 .auth-brand {

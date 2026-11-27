@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, CalendarDays, Save, Ticket } from "lucide-react";
 import { useAuth } from "../hooks/AuthProvider";
 import { supabase } from "../services/supabase";
+import EventImage from "../components/EventImage";
 import "./CreateEvent.css";
 
 type EventForm = {
@@ -305,9 +306,18 @@ export default function CreateEvent() {
               <input id="event-city" value={form.city} onChange={(e) => updateField("city", e.target.value)} required maxLength={100} />
             </div>
 
-            <div className="event-form-field">
-              <label htmlFor="event-image">Image URL (optional)</label>
-              <input id="event-image" type="url" value={form.image_url} onChange={(e) => updateField("image_url", e.target.value)} placeholder="https://example.com/event.jpg" />
+            <div className="event-form-field full-width event-image-field">
+              <label htmlFor="event-image">Event cover image (optional)</label>
+              <input id="event-image" type="url" value={form.image_url} onChange={(e) => updateField("image_url", e.target.value)} placeholder="Paste an image URL (https://...)" aria-describedby="event-image-help" />
+              <p className="event-image-help" id="event-image-help">Add a direct image link, or leave it blank and Evently will use a matching cover for the selected category.</p>
+              <div className="event-image-preview">
+                <EventImage src={form.image_url} category={form.category} alt={`${form.category} event cover preview`} loading="eager" />
+                <div className="event-image-preview-copy">
+                  <span>IMAGE PREVIEW</span>
+                  <strong>{form.category} cover</strong>
+                  <small>{form.image_url.trim() ? "Your image will be used when it loads successfully." : "A category cover will be added automatically."}</small>
+                </div>
+              </div>
             </div>
 
             <div className="event-form-field">

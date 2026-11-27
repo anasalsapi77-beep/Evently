@@ -15,6 +15,7 @@ import { useAuth } from "../hooks/AuthProvider";
 import { supabase } from "../services/supabase";
 import "./OrganizerDashboard.css";
 import { formatCurrency } from "../services/format";
+import EventImage from "../components/EventImage";
 
 type EventStatus = "draft" | "published" | "cancelled" | "completed";
 
@@ -42,9 +43,6 @@ type OrganizerEvent = EventRow & {
   confirmedBookings: number;
   ticketsSold: number;
 };
-
-const fallbackImage =
-  "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=900";
 
 function formatEventDate(value: string) {
   const date = new Date(value);
@@ -283,7 +281,7 @@ function OrganizerDashboard() {
 
                 return (
                   <article className="organizer-event-card" key={event.id}>
-                    <img className="organizer-event-image" src={event.image_url || fallbackImage} alt={event.title} loading="lazy" />
+                    <EventImage className="organizer-event-image" src={event.image_url} category={event.category} alt={event.title} loading="lazy" />
                     <div className="organizer-event-content">
                       <div className="organizer-event-title-row">
                         <div>

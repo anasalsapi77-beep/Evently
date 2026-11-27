@@ -4,6 +4,7 @@ import './index.css'
 import App from './App.tsx'
 import './design-system.css'
 import './ui-polish.css'
+import './evently-motion.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

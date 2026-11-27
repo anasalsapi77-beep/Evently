@@ -20,6 +20,7 @@ import {
 import { supabase } from "../services/supabase";
 import { useAuth } from "../hooks/AuthProvider";
 import NotificationBell from "../components/NotificationBell";
+import EventImage from "../components/EventImage";
 import { formatCurrency } from "../services/format";
 
 type EventItem = {
@@ -30,7 +31,7 @@ type EventItem = {
   location: string;
   price: number;
   currency: "MYR" | "USD";
-  image: string;
+  image: string | null;
 };
 
 type EventRow = {
@@ -45,9 +46,6 @@ type EventRow = {
   currency?: string;
   image_url: string | null;
 };
-
-const defaultEventImage =
-  "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=900";
 
 function getCategoryIcon(category: string) {
   switch (category.toLowerCase()) {
@@ -118,12 +116,14 @@ function Home() {
           location: event.city || event.venue_name || event.address || "Location to be announced",
           price: Number(event.price) || 0,
           currency: event.currency === "USD" ? "USD" : "MYR",
-          image: event.image_url || defaultEventImage,
+          image: event.image_url,
         })));
       } catch {
         if (!active) return;
         setEvents([]);
-        setLoadError("We couldn't load events right now. Please refresh the page and try again.");
+        setLoadError(
+          "The event list could not be loaded. Check that your local Supabase migrations are up to date, then refresh the page.",
+        );
       } finally {
         if (active) setLoadingEvents(false);
       }
@@ -134,6 +134,27 @@ function Home() {
     return () => {
       active = false;
     };
+  }, []);
+
+  useEffect(() => {
+    const revealTargets = document.querySelectorAll<HTMLElement>(".reveal-on-scroll");
+
+    if (!("IntersectionObserver" in window)) {
+      revealTargets.forEach((target) => target.classList.add("is-visible"));
+      return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -36px 0px" });
+
+    revealTargets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -326,7 +347,7 @@ function Home() {
           <div className="hero-caption">LIVE. CONNECT. EXPERIENCE.</div>
         </section>
 
-        <section className="search-section">
+        <section className="search-section reveal-on-scroll">
           <div className="section-heading">
             <div>
               <span className="section-kicker">YOUR NEXT EXPERIENCE</span>
@@ -368,7 +389,7 @@ function Home() {
           </div>
         </section>
 
-        <section className="categories-section" id="categories">
+        <section className="categories-section reveal-on-scroll" id="categories">
           <div className="section-heading">
             <div>
               <span className="section-kicker">EXPLORE BY INTEREST</span>
@@ -399,7 +420,7 @@ function Home() {
           </div>
         </section>
 
-        <section className="events-section" id="events">
+        <section className="events-section reveal-on-scroll" id="events">
           <div className="section-heading events-heading">
             <div>
               <span className="section-kicker">HANDPICKED FOR YOU</span>
@@ -422,7 +443,13 @@ function Home() {
 
           <div className="events-toolbar">
             <span>
-              Showing <strong>{filteredEvents.length}</strong> events
+              {loadError ? (
+                <strong className="events-unavailable-label">Event count unavailable</strong>
+              ) : loadingEvents ? (
+                "Loading events…"
+              ) : (
+                <>Showing <strong>{filteredEvents.length}</strong> events</>
+              )}
             </span>
             <button
               className="clear-filters"
@@ -455,14 +482,12 @@ function Home() {
                 return (
                   <article className="event-card" key={event.id}>
                     <div className="event-image-wrap">
-                      <img
+                      <EventImage
                         src={event.image}
+                        category={event.category}
                         alt={event.title}
                         className="event-image"
                         loading="lazy"
-                        onError={(imageEvent) => {
-                          imageEvent.currentTarget.src = defaultEventImage;
-                        }}
                       />
                       <span className="event-category">{event.category}</span>
                       <button
@@ -525,7 +550,7 @@ function Home() {
           )}
         </section>
 
-        <section className="organizer-banner" id="organizers">
+        <section className="organizer-banner reveal-on-scroll" id="organizers">
           <div className="organizer-icon">
             <Users size={27} />
           </div>
@@ -540,7 +565,7 @@ function Home() {
         </section>
       </main>
 
-      <footer className="site-footer">
+      <footer className="site-footer reveal-on-scroll">
         <div className="footer-main">
           <a className="brand footer-brand" href="#home">
             <span className="brand-mark"><Ticket size={20} /></span>
