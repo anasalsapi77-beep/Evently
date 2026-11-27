@@ -1,4 +1,5 @@
-project_id = "oudfegcgpooelvihxvlw"
+# Local Supabase CLI identity only. Deliberately not the connected production project ref.
+project_id = "evently-portfolio-local"
 
 [db.seed]
 enabled = true
