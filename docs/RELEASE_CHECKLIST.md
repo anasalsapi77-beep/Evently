@@ -1,6 +1,6 @@
-# Evently release checklist — pre-GitHub gate
+# Evently release checklist
 
-This document separates source/database work completed in this session from external account setup and test gates. GitHub repository creation, CI workflows, GitHub release tags, and pushes are intentionally outside this work session, as requested.
+This checklist records the current source, GitHub, database, and production readiness state. A successful CI run is not a production deployment or approval to accept live ticket payments.
 
 ## Implemented in the source tree
 
@@ -17,65 +17,71 @@ This document separates source/database work completed in this session from exte
 - [x] Authenticated endpoint allows attendees to request their own confirmed ticket email only.
 - [x] Transactional email outbox retains delivery failures and includes a bounded, custom-secret-protected retry worker.
 - [x] Admin dashboard for user roles, event moderation, and organizer payment-readiness state; protected admin bootstrap remains owner-controlled.
-- [x] Responsive visual system and page styling for discovery, details, account flows, profile, bookings, organizer, admin, payment result, and legal draft routes.
+- [x] Responsive visual system, local event-category covers, image fallbacks, and motion styling for discovery and related event pages.
 - [x] Global application error boundary, SPA fallback configuration, production response security headers for Vercel/Netlify, and browser-safe-only `.env.example`.
 - [x] Draft privacy, terms, refund, and cookie pages with conspicuous placeholders. These are not final legal policies until the project owner completes and reviews the business/legal fields.
 - [x] Production, Stripe, email, admin bootstrap, and interface-design documentation.
+- [x] Local Supabase seed file for nine demo events; the seed is for local development only.
+
+## GitHub repository and CI
+
+- [x] Private repository created: [anasalsapi77-beep/Evently](https://github.com/anasalsapi77-beep/Evently).
+- [x] Reviewed `.gitignore`, environment-file exclusions, and release backup exclusions before the first commit.
+- [x] Source pushed to the `main` branch.
+- [x] GitHub Actions workflow added at `.github/workflows/ci.yml`.
+- [x] CI run #1 passed for commit `04240143625c31c45f9122463b7430553c24ed1c` on 2026-11-27. The job completed checkout, Node setup, `npm ci`, and `npm run check` successfully.
+- [x] Local repository fast-forwarded from `origin/main`; working tree was clean after the pull.
 
 ## Supabase project work applied and verified
 
-- [x] Connected Evently Supabase project was identified and its actual table schema, RLS policies, indexes, constraints, functions, and triggers inspected.
-- [x] Added `payment_refunds` ledger, active-checkout limits, price-cent checks, safe start/refund reconciliation functions, partial-refund amount validation, organizer-only payment-state RPC, and a service-role-only late-payment refund RPC.
-- [x] Added the server-only `transactional_email_log` outbox.
-- [x] Added a backfill migration to preserve any legacy aggregate refund records.
-- [x] Checked database privileges: browser roles have no direct table privileges on payment transactions, webhook events, refund ledger, or email outbox; authenticated users can request only relationship-authorized refunds; only the service role can reconcile payment refunds or start late-payment refunds.
-- [x] Confirmed no administrator profile exists yet; first admin is documented as a project-owner-only action.
-- [x] Queried Supabase security and performance advisors after the schema changes.
-- [x] Executed rollback-only database integration checks on the linked project: free booking and buyer/event cancellation, one active paid checkout per user/event, partial refund leaving the booking confirmed, final cumulative refund cancelling it, admin role protections and event moderation; all temporary test rows and role changes were verified removed by rollback.
+- [x] Connected Evently Supabase project was identified and its table schema, RLS policies, indexes, constraints, functions, and triggers were inspected.
+- [x] Payment refund ledger, active-checkout limits, price-cent checks, safe refund reconciliation functions, partial-refund amount validation, organizer-only payment-state RPC, and service-role-only late-payment refund RPC were implemented and verified in the connected schema.
+- [x] Server-only `transactional_email_log` outbox and retry metadata were added and verified.
+- [x] Browser roles have no direct table privileges on payment transactions, webhook events, refund ledger, or email outbox; server-only access is intentional.
+- [x] Rollback-only integration checks on the linked project succeeded for free booking/cancellation, paid checkout duplicate prevention, partial/full refunds, late-payment handling, and admin protections; temporary test changes were rolled back.
+- [x] A clean local `supabase db reset` applied all 36 checked-in migrations and ran `supabase/seed.sql`.
 
-## Code checks actually completed
+## Code checks completed
 
-- [x] System TypeScript compiler `tsc -b --pretty false` passed (system TypeScript 5.8.3; it is not the repository-pinned TypeScript 7 binary).
-- [x] Node preflight suite passed (18 tests, including partial/full refund, late payment, buyer refund totals, webhook processing leases, and email outbox retries).
-- [x] CSS parser passed for all 12 CSS files.
-- [x] Six Edge Function/shared TypeScript source files were syntax-transpiled with TypeScript. This does not replace Deno type-checking or remote function tests.
-- [x] ZIP/file-layout and import path checks completed for the source package.
+- [x] Windows local `npm.cmd run check`: Oxlint 0 warnings/0 errors, Node tests 18/18, TypeScript project build, and Vite production build succeeded.
+- [x] GitHub Actions CI run #1 succeeded on commit `04240143625c31c45f9122463b7430553c24ed1c`.
+- [x] Nine local WebP event-category images were included in the Vite production bundle.
 
 ## External configuration still requires project-owner access
 
-These cannot be truthfully marked complete without credentials, verified sender/domain, platform eligibility, or owner-selected identity:
-
-- [ ] Confirm the actual Malaysian Stripe platform account is approved for Connect Accounts v2 with Stripe-managed fees/losses and that the requested direct-charge setup is enabled for the platform.
+- [ ] Confirm the actual Malaysian Stripe platform is approved for Connect Accounts v2 with the intended direct-charge, fee, and negative-balance model.
 - [ ] Configure Stripe test-mode secret and the two separate webhook destinations/signing secrets (snapshot Checkout/refund; thin Accounts v2 events).
 - [ ] Configure `APP_BASE_URL` and `APP_ALLOWED_ORIGINS` using the chosen real domain.
-- [ ] Configure `RESEND_API_KEY`, a verified `RESEND_FROM_EMAIL`, and `EMAIL_OUTBOX_CRON_SECRET`; schedule the outbox retry worker from a trusted scheduler. publish/verify SPF, DKIM, and DMARC.
-- [ ] Configure Supabase Auth custom SMTP separately from transactional Resend email, and test signup confirmation and password reset redirects.
-- [ ] Enable leaked-password protection and suitable CAPTCHA/rate limits in Supabase Auth.
-- [ ] Create the owner's normal account and assign the first admin role via trusted Supabase SQL Editor using their exact account email.
+- [ ] Configure `RESEND_API_KEY`, verified `RESEND_FROM_EMAIL`, and `EMAIL_OUTBOX_CRON_SECRET`; schedule the outbox retry worker and verify SPF, DKIM, and DMARC.
+- [ ] Configure Supabase Auth custom SMTP separately from transactional Resend email; test signup confirmation and password reset redirects.
+- [ ] Enable leaked-password protection and configure suitable CAPTCHA/rate limits in Supabase Auth.
+- [ ] Create the owner's normal account and assign the first admin role via trusted Supabase SQL Editor using the exact account email.
 - [ ] Complete legal copy placeholders using the platform's actual legal entity, address, support channel, policy dates, cancellation/refund terms, and governing law; obtain appropriate legal review.
 - [ ] Confirm real support contact details and operating policy.
 
 ## Runtime and end-to-end verification still required
 
-- [ ] Restore dependencies on the target OS using `npm ci`; the uploaded `node_modules` was built for Windows and cannot provide Linux Rolldown/Oxlint optional binaries.
-- [ ] Run project-pinned `npm run lint` and `npm run build` on a supported Node 22.12+ native environment. This sandbox had no DNS/network access to restore platform-specific packages.
-- [ ] Run Deno check/tests for all five Edge Functions with project-specific environment files (never commit those secrets).
-- [ ] Deploy the five Edge Functions only after all required secrets are configured; they are not deployed in the connected project in this session.
+- [ ] Run Deno checks/tests for all five Edge Functions with project-specific environment (never commit secrets).
+- [ ] Deploy the five Edge Functions only after all required secrets are configured; none were deployed at the latest project check.
 - [ ] Complete Stripe Test Mode end-to-end: organizer onboarding, direct charge, success/failure/expiry, webhook retries/duplicates, late payment auto-refund, partial refund followed by remaining-balance refund, event cancellation, and disabled account capabilities.
 - [ ] Complete SMTP/Resend email receipt tests and inspect outbox/provider delivery logs.
-- [ ] Complete browser end-to-end testing for attendee, organizer, admin, mobile, tablet, and desktop routes.
-- [ ] Verify production Auth origin/redirects, domain/HTTPS, SPA rewrites, response headers, and production monitoring/backup ownership.
+- [ ] Complete browser end-to-end testing for attendee, organizer, admin, mobile, tablet, and desktop routes on staging.
+- [ ] Verify production Auth origin/redirects, domain/HTTPS, SPA rewrites, response headers, monitoring, and backup ownership.
 - [ ] Enable Live mode only after Stripe eligibility approval and all Test Mode scenarios pass.
 
-## Database migration source-of-truth caution
+## Production migration-history caution
 
-The actual connected database now has 34 applied migrations, while this source tree contains 14 SQL migration files (the five original bundled migrations plus nine added during this session). Twenty historical migration SQL files remain absent from this ZIP. The entire historical baseline still cannot be reconstructed reliably from this ZIP alone. The older partial `supabase/schema_snapshot.sql` has been removed from this source bundle to prevent accidental execution. Before GitHub, obtain a complete source-of-truth schema/migration dump from the current project with the Supabase CLI/database backup workflow and reconcile its migration history. Keep the `private` schema unexposed and retain server-only RLS on payment/refund/webhook/email tables.
+The repository contains 36 SQL migration files; the connected production project's migration history currently records 33 applied versions. Three local migrations (`20261126050800`, `20261126061700`, and `20261126102000`) are not recorded as applied versions in production, although read-only inspection confirmed their corresponding view/tables/column already exist there. These files make the local reset reproducible; they do not authorize blindly pushing them to production.
 
-## GitHub stage — intentionally not started
+Do **not** run `supabase db push`, `supabase migration repair`, or a remote reset until the three versions have been reviewed against the live schema and a migration-history reconciliation/rollback plan has been approved. The local seed creates demo data only and must not be used to populate production.
 
-- [ ] Create the official GitHub repository.
-- [ ] Review secret scanning and repository ignore rules.
-- [ ] Add the GitHub Actions CI workflow for lint, tests, and build.
-- [ ] Push the reviewed source to the default branch and create the versioned release.
+## Remaining deployment gate
 
-Do not move to this section until the preceding owner-controlled configuration and verification gates are closed. Do not accept live paid ticket sales before the full Stripe payment/refund lifecycle is verified.
+- [ ] Agree on and execute the production database migration-history reconciliation plan.
+- [ ] Configure and validate Auth, Stripe, email, owner admin, legal identity, and support details.
+- [ ] Deploy and test backend Edge Functions and trusted email scheduler.
+- [ ] Complete staging browser and full payment/refund end-to-end tests.
+- [ ] Approve production domain/hosting, monitoring, and backups.
+- [ ] Enable live payments only after Stripe approval and all prior checks pass.
+
+GitHub source and CI are complete. Production deployment and live payments remain separate, owner-controlled release decisions.
