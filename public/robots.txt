@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /profile
+Disallow: /my-bookings
+Disallow: /organizer-dashboard
+Disallow: /organizer/
+Disallow: /admin
+Disallow: /create-event
+Disallow: /payment/result

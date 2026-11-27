@@ -1,0 +1,28 @@
+# Dependencies and generated builds
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+
+# Local secrets and runtime configuration
+.env
+.env.*
+!.env.example
+*.local
+
+# Deployment and Supabase CLI state
+.vercel/
+.netlify/
+supabase/.temp/
+supabase/.branches/
+
+# Local editor / OS files
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+npm-debug.log*
+
+# Release gate local backups - do not commit
+*.bak
+supabase/baseline/

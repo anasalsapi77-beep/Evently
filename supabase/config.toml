@@ -1,0 +1,16 @@
+project_id = "oudfegcgpooelvihxvlw"
+
+[functions.stripe-connect]
+verify_jwt = true
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.stripe-account-webhook]
+verify_jwt = false
+
+[functions.send-booking-email]
+verify_jwt = true
+
+[functions.process-email-outbox]
+verify_jwt = false
