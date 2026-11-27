@@ -16,12 +16,16 @@ Evently is an event discovery and booking platform built with React, TypeScript,
 | Five Supabase Edge Functions | Source present; Deno type-check passes; none deployed to the connected production project |
 | Stripe Connect and webhook processing | Source present; connected test account is not yet enabled for charges/payouts; no end-to-end payment test |
 | Transactional email and retry worker | Source present; provider/domain/scheduler configuration still required |
-| Hosted demo | Not deployed |
+| Static portfolio preview | Implemented in source; works without Supabase keys; deployment still pending |
 | CI | Latest recorded main-branch run passed |
 
 Do not interpret a successful build or type-check as evidence that a live payment, refund, email, or hosted demo has been verified.
 
 ## 2. Suggested review order
+
+### Static portfolio preview
+
+When no Supabase browser configuration is provided, the site root renders a self-contained portfolio preview from local sample data. It supports search, category filters, favourites, and event-detail dialogs. It does not authenticate users, submit bookings, persist account data, or process payments. This lets reviewers inspect the interface without a connected backend or credentials.
 
 ### Start with the product surface
 
@@ -141,7 +145,7 @@ npm.cmd run dev
 
 ## 6. Current limitations and owner-controlled work
 
-- No publicly hosted frontend or reviewer demo account.
+- The static interactive portfolio preview is ready in source, but it still needs to be published to a static host and given a shareable URL.
 - No Supabase Edge Function is deployed to the connected production project.
 - The Stripe test account inspected in the audit has charges_enabled=false and payouts_enabled=false; no webhook endpoints are configured.
 - Resend sender domain, DNS authentication, Supabase Auth SMTP, and the outbox scheduler still need configuration.
