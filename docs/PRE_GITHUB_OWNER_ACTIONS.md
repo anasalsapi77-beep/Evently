@@ -11,7 +11,7 @@ Nothing in this document is required to run, share, or review the portfolio prev
 - The source includes Supabase migrations and five Edge Function entrypoints; none of those Edge Functions are deployed to the connected Supabase project.
 - Stripe Connect, Checkout, webhook, refund, and email-outbox integrations are present in source but are not configured or verified end to end.
 - The connected Supabase production project was inspected read-only during the portfolio audit. No production DDL, migration repair, seed, secret change, Stripe operation, or Edge Function deployment was performed.
-- The latest main-branch GitHub Actions CI run passed: [CI run #29](https://github.com/anasalsapi77-beep/Evently/actions/runs/46117216685).
+- GitHub Actions CI runs on pull requests and pushes to `main`; see the [workflow history](https://github.com/anasalsapi77-beep/Evently/actions/workflows/ci.yml) for current results.
 
 ## Optional future backend activation
 
