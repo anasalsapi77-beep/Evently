@@ -16,7 +16,7 @@ The portfolio preview is already deployed through Cloudflare Workers Builds with
 - Deploy command: `npx wrangler deploy`
 - Root directory: `/`
 - Browser environment variables: none
-- Public URL: [https://evently.anasalsapi77.workers.dev](https://evently.anasapi77.workers.dev)
+- Public URL: [https://evently.anasalsapi77.workers.dev](https://evently.anasalsapi77.workers.dev)
 
 Do not add Supabase, Stripe, Resend, service-role, or other server secrets to the static preview build. The current site root intentionally renders local sample data when Supabase browser configuration is absent. The connected Workers build detects Vite and configures the static assets with single-page-app fallback. A former `public/_redirects` rule caused Cloudflare error 100324 (an infinite redirect loop) and was removed; do not reintroduce it.
 
