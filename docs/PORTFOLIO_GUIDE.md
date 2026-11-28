@@ -131,7 +131,7 @@ CI additionally runs Deno 2.9.8 type-checking for:
 - send-booking-email
 - process-email-outbox
 
-Latest main-branch CI: [run #29 — success](https://github.com/anasalsapi77-beep/Evently/actions/runs/46117216685). The latest Cloudflare Workers build, triggered by the documentation merge, also completed successfully and republished the preview.
+GitHub Actions runs the quality gate on every pull request and push to `main`; see the [CI workflow history](https://github.com/anasalsapi77-beep/Evently/actions/workflows/ci.yml). Cloudflare Workers Builds deploys successful commits from `main` and publishes the preview.
 
 To run the app against an isolated local Supabase stack, copy .env.example to .env.local, provide a local Supabase URL and publishable key, then run:
 
