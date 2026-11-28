@@ -1,17 +1,17 @@
 # Evently portfolio security review
 
-**Review date:** 27 November 2026  
+**Review date:** 28 November 2026 (UTC)  
 **Scope:** Tracked GitHub source and read-only inspection of the connected Supabase project. This is not a penetration test, a secrets-history scan, or a production security certification.
 
 ## Portfolio decision
 
-The static portfolio preview is deliberately independent of Supabase. A reviewer can inspect event cards, search, category filters, favourites, and event-detail UI without an account, API key, database, or network request to the backend.
+The static portfolio preview is deliberately independent of Supabase and is publicly hosted at [evently.anasalsapi77.workers.dev](https://evently.anasalsapi77.workers.dev). A reviewer can inspect event cards, search, category filters, favourites, and event-detail UI without an account, API key, database, or network request to the backend. Cloudflare Workers build #ddc4a345-30d8-427b-b32f-98af7d8d50fd completed successfully from commit 0e51a68c2b5a854b2f9ee748ad29a4282dd680bf; the build had no environment variables configured.
 
 The full Supabase-backed application remains in source for technical review. No production database change, secret rotation, Stripe operation, or Edge Function deployment was performed as part of this portfolio preparation.
 
 ## Repository exposure
 
-- The GitHub repository is private.
+- The GitHub source repository is still private. Public hosting of the sample-data preview does not expose the repository or backend source.
 - The tracked tree contains the sample .env.example; .gitignore excludes .env, .env.* except .env.example, local .local files, build output, and dependency directories.
 - The tracked tree was inspected for environment files and obvious credential patterns. No obvious live credentials were identified in the current source snapshot. This is not a guarantee that every historical revision or every possible secret pattern has been scanned.
 - Existing commit metadata includes the owner's personal email address. Do not change this repository to public as-is. Prepare a separate clean repository with sanitized author metadata and a fresh history before granting public access.
@@ -62,4 +62,4 @@ Reference: [Supabase changelog — tables not exposed to Data and GraphQL API au
 
 Create a separate public repository from a reviewed source snapshot, use a GitHub noreply author email or another public-safe identity, and verify that the new repository history contains no personal email, credentials, local env files, generated files, or private operational documents. Keep the current private repository unchanged as the source-of-record.
 
-The static portfolio preview can be hosted independently of the Supabase backend and does not require these production integrations.
+The static portfolio preview is already hosted independently of the Supabase backend and does not require these production integrations. The remaining portfolio source-publication step still requires a separate clean public GitHub repository with sanitized history.
