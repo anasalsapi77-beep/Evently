@@ -2,7 +2,7 @@
 
 **Evently** is a full-stack event discovery and ticket-booking portfolio project. It brings together a responsive React experience, a Supabase-backed application model, organizer workflows, and a source-level Stripe Connect payment architecture.
 
-> **Honest project status — 27 November 2026:** The application source, database migrations, Edge Function source, and CI checks are in the repository. The frontend is not publicly hosted, none of the five Supabase Edge Functions are deployed, and the connected Stripe test account is not yet enabled for charges or payouts. Paid checkout, refunds, and transactional email are therefore **implemented in source but not verified end to end in a deployed environment**. This repository must not be presented as a live ticketing service.
+> **Honest project status — 28 November 2026:** The self-contained static portfolio preview is publicly hosted at [evently.anasalsapi77.workers.dev](https://evently.anasalsapi77.workers.dev). The GitHub source repository remains private. None of the five Supabase Edge Functions are deployed, and the connected Stripe test account is not enabled for charges or payouts. Paid checkout, refunds, and transactional email are therefore **implemented in source but not verified end to end in a deployed environment**. The public URL is a sample-data portfolio preview, not a live ticketing service.
 
 ## At a glance
 
@@ -11,6 +11,7 @@
 - **Backend:** Supabase Auth, PostgreSQL, Row Level Security, SQL RPCs, and Edge Functions
 - **Payments:** Stripe Connect Accounts v2 integration source, signed webhooks, refund ledger
 - **Quality:** Oxlint, Node test suite, TypeScript build, Deno type-checking in GitHub Actions
+- **Live preview:** https://evently.anasalsapi77.workers.dev
 - **Design:** Responsive desktop, tablet, and mobile interface
 
 ## Product capabilities
@@ -113,13 +114,13 @@ The browser never needs a Stripe secret key or Supabase service-role/secret key.
    npm.cmd run dev
    ~~~
 
-The local seed creates nine sample events and a demo organizer. They are development fixtures, not production customer data. The static portfolio preview is available at the site root without any Supabase configuration. It uses local sample data and supports search, category filtering, favourites, and event-detail dialogs; it never creates accounts, bookings, or payments. Visit /setup to see the instructions for running the full Supabase-connected application. The hosted portfolio preview does not require a Supabase project or secrets.
+The local seed creates nine sample events and a demo organizer. They are development fixtures, not production customer data. The static portfolio preview is available at the public site root without any Supabase configuration: [Open the Evently demo](https://evently.anasalsapi77.workers.dev). It uses local sample data and supports search, category filtering, favourites, and event-detail dialogs; it never creates accounts, bookings, or payments. Visit /setup to see the instructions for running the full Supabase-connected application. The hosted portfolio preview does not require a Supabase project or secrets.
 
 ## Static portfolio preview
 
 The application root automatically opens a self-contained interactive portfolio preview when Supabase browser settings are absent. This lets a reviewer explore the interface without a database, API keys, or demo credentials. Search, category filters, favourites, and event-detail dialogs work entirely in the browser using clearly labelled sample content. Account creation, organizer actions, booking submission, and payments are deliberately disabled in this static preview.
 
-To run or host this preview, install dependencies and build as usual; do **not** add any environment variables. On Vercel, the existing rewrite serves the app shell for direct routes. The full connected application is available when valid Supabase public browser settings are supplied. The `/setup` route explains those settings.
+To run or host this preview, install dependencies and build as usual; do **not** add any environment variables. The Cloudflare Worker serves the built Vite assets and applies single-page-app fallback for direct routes. The full connected application is available when valid Supabase public browser settings are supplied. The `/setup` route explains those settings.
 
 ## Quality checks
 
@@ -135,7 +136,7 @@ This runs:
 3. TypeScript project build
 4. Vite production build
 
-GitHub Actions also runs Deno type-checking against all five Edge Function entrypoints. The portfolio changes passed pull-request validation, and the post-merge main-branch run passed: [CI run #46028030533](https://github.com/anasalsapi77-beep/Evently/actions/runs/46028030533).
+GitHub Actions also runs Deno type-checking against all five Edge Function entrypoints. The latest main-branch CI run after the Cloudflare routing fix passed: [CI run #27](https://github.com/anasalsapi77-beep/Evently/actions/runs/46116868533).
 
 A successful CI run verifies static checks and the build; it does not replace runtime, integration, security, or payment-provider testing.
 
@@ -160,7 +161,7 @@ Further project documentation:
 ## Known release limitations
 
 The following are intentionally not represented as complete:
-- Public frontend hosting and a custom domain (the self-contained static preview is now ready to host)
+- A custom domain for the hosted preview (the public `workers.dev` URL is active; no custom domain is configured)
 - Deployment and runtime verification of the five Supabase Edge Functions
 - Stripe platform approval/configuration and test-mode payment, refund, and webhook flows
 - Verified sender domain, DNS records, Auth SMTP, and scheduled email worker
