@@ -12,6 +12,8 @@ test-results/
 *.local
 
 # Deployment and Supabase CLI state
+.wrangler/
+.dev.vars*
 .vercel/
 .netlify/
 supabase/.temp/

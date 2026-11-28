@@ -6,6 +6,8 @@
 
 ## At a glance
 
+[Live preview](https://evently.anasalsapi77.workers.dev) · [Portfolio review guide](docs/PORTFOLIO_GUIDE.md) · [CI workflow](https://github.com/anasalsapi77-beep/Evently/actions/workflows/ci.yml)
+
 - **Product:** Event discovery, attendee bookings, and organizer event management
 - **Frontend:** React 19, TypeScript, Vite 8, React Router
 - **Backend:** Supabase Auth, PostgreSQL, Row Level Security, SQL RPCs, and Edge Functions
@@ -136,7 +138,7 @@ This runs:
 3. TypeScript project build
 4. Vite production build
 
-GitHub Actions also runs Deno type-checking against all five Edge Function entrypoints. The latest main-branch CI run after the Cloudflare routing fix passed: [CI run #27](https://github.com/anasalsapi77-beep/Evently/actions/runs/46116868533).
+GitHub Actions also runs Deno type-checking against all five Edge Function entrypoints. GitHub Actions runs this quality gate on pull requests and pushes to `main`; see the [workflow history](https://github.com/anasalsapi77-beep/Evently/actions/workflows/ci.yml) for the latest result.
 
 A successful CI run verifies static checks and the build; it does not replace runtime, integration, security, or payment-provider testing.
 
@@ -151,6 +153,8 @@ Start with [the portfolio review guide](docs/PORTFOLIO_GUIDE.md) for:
 
 Further project documentation:
 - [Portfolio security review](docs/PORTFOLIO_SECURITY_REVIEW.md)
+- [Contributing guide](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
 - [Interface design](docs/INTERFACE_DESIGN.md)
 - [Stripe Connect setup and test plan](docs/STRIPE_CONNECT_SETUP.md)
 - [Email setup](docs/EMAIL_SETUP.md)

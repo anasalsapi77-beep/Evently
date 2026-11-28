@@ -1,26 +1,26 @@
-# Evently production deployment
+# Evently hosting and optional backend deployment
 
 ## Current repository and verification state
 
-The source is stored in the private GitHub repository [anasalsapi77-beep/Evently](https://github.com/anasalsapi77-beep/Evently) on branch `main`. GitHub Actions CI runs `npm ci`, type-checks all five Supabase Edge Function entrypoints with Deno, and runs `npm run check` (Oxlint, Node tests, TypeScript, and Vite build). A successful CI run validates source checks only; it does not deploy Supabase functions, configure external services, migrate production, or authorize live payments.
+The source is stored in the private GitHub repository [anasalsapi77-beep/Evently](https://github.com/anasalsapi77-beep/Evently) on branch `main`. The static portfolio preview is publicly hosted at [https://evently.anasalsapi77.workers.dev](https://evently.anasalsapi77.workers.dev). GitHub Actions CI runs `npm ci`, type-checks all five Supabase Edge Function entrypoints with Deno, and runs `npm run check` (Oxlint, Node tests, TypeScript, and Vite build). The latest result is available in the [GitHub Actions CI workflow history](https://github.com/anasalsapi77-beep/Evently/actions/workflows/ci.yml).
+
+The live URL is a browser-only sample-data preview. It does not use Supabase credentials and does not create accounts, bookings, or payments. The full Supabase-backed code remains in the private repository for technical review. The backend release steps below are optional future work and are **not required** to use or present the portfolio project.
 
 ## 1. Frontend hosting
 
-Build the Vite application with Node.js 22.12 or later:
+The portfolio preview is already deployed through Cloudflare Workers Builds with these settings:
 
-```bash
-npm ci
-npm run build
-```
+- Repository: `anasalsapi77-beep/Evently` (private)
+- Branch: `main`
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy`
+- Root directory: `/`
+- Browser environment variables: none
+- Public URL: [https://evently.anasalsapi77.workers.dev](https://evently.anasalsapi77.workers.dev)
 
-Publish the generated `dist/` directory to Vercel, Netlify, or another static host. Set only these browser-safe environment variables in the hosting dashboard:
+Do not add Supabase, Stripe, Resend, service-role, or other server secrets to the static preview build. The current site root intentionally renders local sample data when Supabase browser configuration is absent. The connected Workers build detects Vite and configures the static assets with single-page-app fallback. A former `public/_redirects` rule caused Cloudflare error 100324 (an infinite redirect loop) and was removed; do not reintroduce it.
 
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_PUBLISHABLE_KEY`
-
-Do not add Stripe secret keys or Supabase secret/service-role keys as `VITE_*` variables; Vite embeds those values in the public client bundle. The project includes SPA fallback configuration for Vercel (`vercel.json`) and Netlify (`public/_redirects`). Verify that nested routes such as `/events/:id`, `/payment/result`, `/organizer-dashboard`, `/organizer/events/:id/bookings`, and `/admin` return `index.html`.
-
-Use a production domain with HTTPS. Set the same origin as `APP_BASE_URL` in Supabase Edge Function secrets and add it to `APP_ALLOWED_ORIGINS`.
+If a separate, fully connected frontend is ever intentionally deployed in the future, first review the optional backend and authentication configuration below. The existing portfolio preview does not need those settings.
 
 ## 2. Supabase Auth, email and account security
 
