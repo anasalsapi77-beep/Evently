@@ -138,7 +138,7 @@ This runs:
 3. TypeScript project build
 4. Vite production build
 
-GitHub Actions also runs Deno type-checking against all five Edge Function entrypoints. The latest main-branch CI run passed after the Cloudflare routing fix and repository documentation updates: [CI run #29](https://github.com/anasalsapi77-beep/Evently/actions/runs/46117216685).
+GitHub Actions also runs Deno type-checking against all five Edge Function entrypoints. GitHub Actions runs this quality gate on pull requests and pushes to `main`; see the [workflow history](https://github.com/anasalsapi77-beep/Evently/actions/workflows/ci.yml) for the latest result.
 
 A successful CI run verifies static checks and the build; it does not replace runtime, integration, security, or payment-provider testing.
 
