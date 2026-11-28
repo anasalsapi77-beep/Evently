@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
     ArrowLeft,
+    ArrowRight,
     CalendarDays,
     CheckCircle2,
     Clock3,
@@ -102,15 +103,17 @@ function EventDetails() {
                     ? new Date(data.ends_at)
                     : null;
 
-                const date = startDate.toLocaleDateString("en-US", {
+                const date = startDate.toLocaleDateString("en-MY", {
                     month: "long",
                     day: "numeric",
                     year: "numeric",
+                    timeZone: "Asia/Kuala_Lumpur",
                 });
 
-                const timeFormatter = new Intl.DateTimeFormat("en-US", {
+                const timeFormatter = new Intl.DateTimeFormat("en-MY", {
                     hour: "numeric",
                     minute: "2-digit",
+                    timeZone: "Asia/Kuala_Lumpur",
                 });
 
                 const time = endDate
@@ -285,7 +288,7 @@ function EventDetails() {
                 </a>
 
                 <div className="detail-header-label">
-                    Event discovery
+                    Curated experiences
                 </div>
             </header>
 
@@ -327,10 +330,10 @@ function EventDetails() {
                     <section className="detail-information">
                         <div className="detail-title-block">
                             <span className="section-kicker">
-                                ABOUT THIS EXPERIENCE
+                                THE EXPERIENCE
                             </span>
 
-                            <h2>Everything you need to know</h2>
+                            <h2>A closer look at the experience</h2>
 
                             <p>{event.description}</p>
                         </div>
@@ -342,7 +345,7 @@ function EventDetails() {
                                 </span>
 
                                 <div>
-                                    <small>Event date</small>
+                                    <small>Date</small>
                                     <strong>{event.date}</strong>
                                 </div>
                             </div>
@@ -353,7 +356,7 @@ function EventDetails() {
                                 </span>
 
                                 <div>
-                                    <small>Event time</small>
+                                    <small>Time</small>
                                     <strong>{event.time}</strong>
                                 </div>
                             </div>
@@ -375,7 +378,7 @@ function EventDetails() {
                                 </span>
 
                                 <div>
-                                    <small>Organized by</small>
+                                    <small>Hosted by</small>
                                     <strong>{event.organizer}</strong>
                                 </div>
                             </div>
@@ -387,9 +390,9 @@ function EventDetails() {
                             </div>
 
                             <div>
-                                <small>EVENT ORGANIZER</small>
+                                <small>MEET YOUR HOST</small>
                                 <strong>{event.organizer}</strong>
-                                <span>Evently event partner</span>
+                                <span>Your event host</span>
                             </div>
                         </div>
                     </section>
@@ -397,12 +400,12 @@ function EventDetails() {
                     <aside className="booking-card">
                         <div className="booking-card-heading">
                             <span className="section-kicker">
-                                GET YOUR TICKETS
+                                TICKETS & PRICING
                             </span>
 
-                            <h2>Book your experience</h2>
+                            <h2>Reserve your place</h2>
 
-                            <p>Choose how many tickets you need.</p>
+                            <p>Choose the number of tickets for your visit.</p>
                         </div>
 
                         <div className="ticket-option">
@@ -412,8 +415,8 @@ function EventDetails() {
                                 </span>
 
                                 <div>
-                                    <strong>General admission</strong>
-                                    <small>Standard event access</small>
+                                    <strong>Standard admission</strong>
+                                    <small>Entry to the event</small>
                                 </div>
                             </div>
 
@@ -425,7 +428,7 @@ function EventDetails() {
                         <div className="quantity-row">
                             <div>
                                 <strong>Tickets</strong>
-                                <small>Select your quantity</small>
+                                <small>Up to 10 tickets per order</small>
                             </div>
 
                             <div className="quantity-control">
@@ -458,7 +461,7 @@ function EventDetails() {
                         </div>
 
                         <div className="booking-total">
-                            <span>Total price</span>
+                            <span>Order total</span>
                             <strong>{formatCurrency(total, event.currency)}</strong>
                         </div>
 
@@ -468,22 +471,22 @@ function EventDetails() {
                             onClick={handleBooking}
                             disabled={bookingLoading || bookingConfirmed}
                         >
-                            {bookingLoading ? "Preparing checkout..." : bookingConfirmed ? "Booking confirmed" : event.price > 0 ? "Pay securely" : "Reserve free tickets"}
-                            <ArrowLeft size={17} />
+                            {bookingLoading ? "Preparing secure checkout..." : bookingConfirmed ? "Booking confirmed" : event.price > 0 ? "Continue to secure checkout" : "Reserve free tickets"}
+                            <ArrowRight size={17} />
                         </button>
 
 
                         <div className="booking-security">
                             <ShieldCheck size={17} />
                             <span>
-                                Payments are processed securely by Stripe. Tickets are confirmed only after Stripe verifies payment.
+                                Secure checkout is provided by Stripe. A paid ticket is issued only after payment verification.
                             </span>
                         </div>
 
                         <div className="booking-policy">
                             <CheckCircle2 size={16} />
                             <span>
-                                Cancellation requests are accepted at least 48 hours before the event. Paid refunds are processed through the original payment method.
+                                Refund requests must be submitted at least 48 hours before the event. Eligible paid refunds return to the original payment method.
                             </span>
                         </div>
 
