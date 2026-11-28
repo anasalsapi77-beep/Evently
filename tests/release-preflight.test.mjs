@@ -220,3 +220,10 @@ test("Supabase CLI config is not pre-linked to the owner's production project", 
   assert.match(config, /^project_id = "evently-portfolio-local"$/m);
   assert.doesNotMatch(config, /oudfegcgpooelvihxvlw/);
 });
+
+
+test("local Wrangler state and development variables are ignored by Git", async () => {
+  const gitignore = await read(".gitignore");
+  assert.match(gitignore, /^\\.wrangler\\/$/m);
+  assert.match(gitignore, /^\\.dev\\.vars\\*$/m);
+});
