@@ -16,7 +16,7 @@ Evently is an event discovery and booking platform built with React, TypeScript,
 | Five Supabase Edge Functions | Source present; Deno type-check passes; none deployed to the connected production project |
 | Stripe Connect and webhook processing | Source present; connected test account is not yet enabled for charges/payouts; no end-to-end payment test |
 | Transactional email and retry worker | Source present; provider/domain/scheduler configuration still required |
-| Static portfolio preview | Implemented in source; works without Supabase keys; deployment still pending |
+| Static portfolio preview | Publicly deployed on Cloudflare Workers; sample-data-only; no Supabase keys required |
 | CI | Latest recorded main-branch run passed |
 
 Do not interpret a successful build or type-check as evidence that a live payment, refund, email, or hosted demo has been verified.
@@ -25,7 +25,7 @@ Do not interpret a successful build or type-check as evidence that a live paymen
 
 ### Static portfolio preview
 
-When no Supabase browser configuration is provided, the site root renders a self-contained portfolio preview from local sample data. It supports search, category filters, favourites, and event-detail dialogs. It does not authenticate users, submit bookings, persist account data, or process payments. This lets reviewers inspect the interface without a connected backend or credentials.
+When no Supabase browser configuration is provided, the site root renders a self-contained portfolio preview from local sample data. The public preview is hosted at [evently.anasalsapi77.workers.dev](https://evently.anasalsapi77.workers.dev). It supports search, category filters, favourites, and event-detail dialogs. It does not authenticate users, submit bookings, persist account data, or process payments. This lets reviewers inspect the interface without a connected backend or credentials.
 
 ### Start with the product surface
 
@@ -131,7 +131,7 @@ CI additionally runs Deno 2.9.8 type-checking for:
 - send-booking-email
 - process-email-outbox
 
-Post-merge main-branch CI for this portfolio update: [run #46028030533 — success](https://github.com/anasalsapi77-beep/Evently/actions/runs/46028030533).
+Latest main-branch CI after the Cloudflare routing fix: [run #27 — success](https://github.com/anasalsapi77-beep/Evently/actions/runs/46116868533). Cloudflare Workers build #ddc4a345-30d8-427b-b32f-98af7d8d50fd also completed successfully and published the static preview.
 
 To run the app against an isolated local Supabase stack, copy .env.example to .env.local, provide a local Supabase URL and publishable key, then run:
 
@@ -145,7 +145,7 @@ npm.cmd run dev
 
 ## 6. Current limitations and owner-controlled work
 
-- The static interactive portfolio preview is ready in source, but it still needs to be published to a static host and given a shareable URL.
+- The static interactive portfolio preview is publicly hosted on a `workers.dev` URL. A custom domain and hands-on cross-device visual review remain outstanding.
 - No Supabase Edge Function is deployed to the connected production project.
 - The Stripe test account inspected in the audit has charges_enabled=false and payouts_enabled=false; no webhook endpoints are configured.
 - Resend sender domain, DNS authentication, Supabase Auth SMTP, and the outbox scheduler still need configuration.
@@ -169,7 +169,7 @@ A reviewer can use Evently to discuss:
 ## 8. Claims to avoid
 
 Until the owner-controlled release steps and external integration tests are complete, do not claim that Evently:
-- Is publicly live or accepts real ticket payments
+- Accepts real ticket payments
 - Has verified production Stripe Checkout or refund flows
 - Has operational transactional email delivery
 - Has a fully configured administrator account
