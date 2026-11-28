@@ -2,7 +2,7 @@
 
 ## Current repository and verification state
 
-The source is stored in the private GitHub repository [anasalsapi77-beep/Evently](https://github.com/anasalsapi77-beep/Evently) on branch `main`. The static portfolio preview is publicly hosted at [https://evently.anasalsapi77.workers.dev](https://evently.anasalsapi77.workers.dev). GitHub Actions CI runs `npm ci`, type-checks all five Supabase Edge Function entrypoints with Deno, and runs `npm run check` (Oxlint, Node tests, TypeScript, and Vite build). The latest recorded main-branch run is [CI run #29](https://github.com/anasalsapi77-beep/Evently/actions/runs/46117216685).
+The source is stored in the private GitHub repository [anasalsapi77-beep/Evently](https://github.com/anasalsapi77-beep/Evently) on branch `main`. The static portfolio preview is publicly hosted at [https://evently.anasalsapi77.workers.dev](https://evently.anasalsapi77.workers.dev). GitHub Actions CI runs `npm ci`, type-checks all five Supabase Edge Function entrypoints with Deno, and runs `npm run check` (Oxlint, Node tests, TypeScript, and Vite build). The latest result is available in the [GitHub Actions CI workflow history](https://github.com/anasalsapi77-beep/Evently/actions/workflows/ci.yml).
 
 The live URL is a browser-only sample-data preview. It does not use Supabase credentials and does not create accounts, bookings, or payments. The full Supabase-backed code remains in the private repository for technical review. The backend release steps below are optional future work and are **not required** to use or present the portfolio project.
 
