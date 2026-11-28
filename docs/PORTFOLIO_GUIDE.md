@@ -6,7 +6,7 @@ This guide is for an engineer, recruiter, or hiring manager reviewing the source
 
 Evently is an event discovery and booking platform built with React, TypeScript, Supabase, PostgreSQL, and a server-side Stripe Connect architecture.
 
-**Snapshot date: 27 November 2026**
+**Snapshot date: 28 November 2026**
 
 | Area | Status |
 |---|---|
@@ -19,7 +19,7 @@ Evently is an event discovery and booking platform built with React, TypeScript,
 | Static portfolio preview | Publicly deployed on Cloudflare Workers; sample-data-only; no Supabase keys required |
 | CI | Latest recorded main-branch run passed |
 
-Do not interpret a successful build or type-check as evidence that a live payment, refund, email, or hosted demo has been verified.
+Do not interpret a successful build or type-check as evidence that a live payment, refund, or email integration has been verified.
 
 ## 2. Suggested review order
 
@@ -70,7 +70,7 @@ The admin route requires an explicitly assigned administrator role. No demo admi
 4. Authenticate and create a booking.
 5. Review booking status and ticket details in the attendee area.
 
-The local seed contains sample events for development. It does not create a public hosted demo or real customer accounts.
+The local seed contains sample events for development. The public portfolio preview is a separate browser-only experience and does not create real customer accounts.
 
 ### Organizer flow
 
@@ -131,7 +131,7 @@ CI additionally runs Deno 2.9.8 type-checking for:
 - send-booking-email
 - process-email-outbox
 
-Latest main-branch CI after the Cloudflare routing fix: [run #27 — success](https://github.com/anasalsapi77-beep/Evently/actions/runs/46116868533). Cloudflare Workers build #ddc4a345-30d8-427b-b32f-98af7d8d50fd also completed successfully and published the static preview.
+Latest main-branch CI: [run #29 — success](https://github.com/anasalsapi77-beep/Evently/actions/runs/46117216685). The latest Cloudflare Workers build, triggered by the documentation merge, also completed successfully and republished the preview.
 
 To run the app against an isolated local Supabase stack, copy .env.example to .env.local, provide a local Supabase URL and publishable key, then run:
 
@@ -153,7 +153,7 @@ npm.cmd run dev
 - Legal policy copy still contains owner-specific placeholders and requires local legal review.
 - Administrator role assignment is intentionally left to the project owner.
 
-These limitations are not hidden because accurate disclosure is part of a credible engineering portfolio.
+The items above are deliberately outside the current CV/portfolio scope. Accurate disclosure keeps the demo distinct from a commercially operational ticketing platform.
 
 ## 7. Interview discussion prompts
 
@@ -175,4 +175,4 @@ Until the owner-controlled release steps and external integration tests are comp
 - Has a fully configured administrator account
 - Has passed a production security review
 
-The repository demonstrates the implementation and its automated source checks. It does not yet demonstrate a completed production rollout.
+The repository demonstrates the implementation, automated source checks, and a hosted static preview. It does not claim that the optional backend integrations have completed a production rollout.
