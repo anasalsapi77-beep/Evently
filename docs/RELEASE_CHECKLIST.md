@@ -13,7 +13,7 @@ Evently is maintained as a CV/engineering portfolio project. The goal is a revie
 - [x] Cloudflare Workers Builds deploys from the private GitHub repository's `main` branch.
 - [x] The previous Cloudflare SPA redirect loop was fixed by removing the conflicting `public/_redirects` rule.
 - [x] GitHub Actions validates frontend lint/tests/TypeScript/Vite build and Deno type-checks all five Edge Function entrypoints.
-- [x] Latest main-branch check passed: [CI run #29](https://github.com/anasalsapi77-beep/Evently/actions/runs/46117216685).
+- [x] GitHub Actions CI runs on pull requests and pushes to `main`; inspect the [workflow history](https://github.com/anasalsapi77-beep/Evently/actions/workflows/ci.yml) for the latest result.
 - [x] Latest Cloudflare Workers build after the documentation merge completed successfully and republished the preview.
 - [x] README, portfolio guide, deployment notes, and security review describe the actual hosted-demo status.
 - [x] Project contribution/security guidance and Dependabot configuration are included.
