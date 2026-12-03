@@ -1,0 +1,192 @@
+/* Evently inner-page refinement layer.
+   Intentionally scoped away from the homepage. */
+
+@keyframes evently-inner-enter {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes evently-inner-card-enter {
+  from { opacity: 0; translate: 0 12px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* Soft entrance for the internal route shells only. */
+:is(
+  .detail-page,
+  .auth-page,
+  .profile-page,
+  .my-bookings-page,
+  .organizer-dashboard,
+  .organizer-bookings-page,
+  .admin-page,
+  .event-form-page,
+  .payment-result-page,
+  .legal-page
+) > * {
+  animation: evently-inner-enter .58s cubic-bezier(.2,.7,.2,1) both;
+}
+
+/* Cards and information panels. */
+:is(.my-booking-card, .organizer-stat-card, .organizer-event-card,
+    .organizer-events-section, .organizer-bookings-card, .admin-stats-grid article,
+    .admin-table-card, .event-form-card, .detail-information, .booking-card,
+    .payment-result-card, .profile-card, .profile-panel, .auth-form-wrap) {
+  transition:
+    transform .24s cubic-bezier(.2,.7,.2,1),
+    box-shadow .24s ease,
+    border-color .24s ease,
+    background-color .24s ease;
+}
+
+:is(.my-booking-card, .organizer-stat-card, .organizer-event-card,
+    .admin-stats-grid article, .detail-information, .booking-card,
+    .payment-result-card, .profile-card, .profile-panel, .auth-form-wrap):hover {
+  transform: translateY(-3px);
+  border-color: #ddd5f5;
+  box-shadow: 0 16px 38px rgba(48, 35, 91, .095);
+}
+
+/* Booking and organizer lists arrive with a restrained stagger. */
+.my-bookings-list > .my-booking-card,
+.organizer-events-list > .organizer-event-card {
+  animation: evently-inner-card-enter .55s cubic-bezier(.2,.7,.2,1) both;
+}
+.my-bookings-list > .my-booking-card:nth-child(2),
+.organizer-events-list > .organizer-event-card:nth-child(2) { animation-delay: .06s; }
+.my-bookings-list > .my-booking-card:nth-child(3),
+.organizer-events-list > .organizer-event-card:nth-child(3) { animation-delay: .12s; }
+.my-bookings-list > .my-booking-card:nth-child(4),
+.organizer-events-list > .organizer-event-card:nth-child(4) { animation-delay: .18s; }
+.my-bookings-list > .my-booking-card:nth-child(n+5),
+.organizer-events-list > .organizer-event-card:nth-child(n+5) { animation-delay: .22s; }
+
+/* Images respond gently to pointer hover without changing their layout. */
+.my-booking-card img,
+.organizer-event-image,
+.event-image-preview > img {
+  transition: transform .5s cubic-bezier(.2,.75,.25,1), filter .35s ease;
+}
+.my-booking-card:hover img,
+.organizer-event-card:hover .organizer-event-image,
+.event-image-preview:hover > img {
+  transform: scale(1.025);
+  filter: saturate(1.06);
+}
+
+/* Consistent hover and pressed feedback on internal actions. */
+:is(
+  .detail-page, .auth-page, .profile-page, .my-bookings-page,
+  .organizer-dashboard, .organizer-bookings-page, .admin-page,
+  .event-form-page, .payment-result-page, .legal-page
+) :is(
+  button, .my-booking-event-link, .my-booking-cancel-button,
+  .organizer-event-actions a, .organizer-event-actions button,
+  .organizer-dashboard-home-link, .event-form-back,
+  .payment-result-actions a, .legal-related a, .legal-footer a
+) {
+  transition:
+    transform .18s cubic-bezier(.2,.7,.2,1),
+    box-shadow .18s ease,
+    border-color .18s ease,
+    background-color .18s ease,
+    color .18s ease,
+    filter .18s ease;
+}
+
+:is(
+  .detail-page, .auth-page, .profile-page, .my-bookings-page,
+  .organizer-dashboard, .organizer-bookings-page, .admin-page,
+  .event-form-page, .payment-result-page, .legal-page
+) :is(
+  button:not(:disabled), .my-booking-event-link,
+  .organizer-event-actions a, .organizer-dashboard-home-link,
+  .event-form-back, .payment-result-actions a
+):hover {
+  transform: translateY(-2px);
+}
+
+:is(
+  .detail-page, .auth-page, .profile-page, .my-bookings-page,
+  .organizer-dashboard, .organizer-bookings-page, .admin-page,
+  .event-form-page, .payment-result-page, .legal-page
+) button:not(:disabled):active {
+  transform: translateY(0) scale(.98);
+}
+
+:is(
+  .detail-page, .auth-page, .profile-page, .my-bookings-page,
+  .organizer-dashboard, .organizer-bookings-page, .admin-page,
+  .event-form-page, .payment-result-page, .legal-page
+) :is(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid rgba(112, 87, 223, .28);
+  outline-offset: 3px;
+}
+
+/* Inputs feel responsive and keep a clear violet focus state. */
+:is(
+  .detail-page, .auth-page, .profile-page, .my-bookings-page,
+  .organizer-dashboard, .organizer-bookings-page, .admin-page,
+  .event-form-page
+) :is(input, select, textarea) {
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+:is(
+  .detail-page, .auth-page, .profile-page, .my-bookings-page,
+  .organizer-dashboard, .organizer-bookings-page, .admin-page,
+  .event-form-page
+) :is(input, select, textarea):focus {
+  border-color: #a99aeb;
+  box-shadow: 0 0 0 4px rgba(112, 87, 223, .09);
+}
+
+/* Tables get a quiet row highlight rather than a distracting movement. */
+:is(.organizer-bookings-table-wrap, .admin-table-scroll) tbody tr {
+  transition: background-color .18s ease;
+}
+:is(.organizer-bookings-table-wrap, .admin-table-scroll) tbody tr:hover td {
+  background: #faf8ff;
+}
+
+/* Avoid hover lift on touch devices; retain keyboard and motion feedback. */
+@media (hover: none) {
+  :is(.my-booking-card, .organizer-stat-card, .organizer-event-card,
+      .admin-stats-grid article, .detail-information, .booking-card,
+      .payment-result-card, .profile-card, .profile-panel, .auth-form-wrap):hover {
+    transform: none;
+  }
+  .my-booking-card:hover img,
+  .organizer-event-card:hover .organizer-event-image,
+  .event-image-preview:hover > img {
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Respect users who prefer reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    .detail-page, .auth-page, .profile-page, .my-bookings-page,
+    .organizer-dashboard, .organizer-bookings-page, .admin-page,
+    .event-form-page, .payment-result-page, .legal-page
+  ) > *,
+  .my-bookings-list > .my-booking-card,
+  .organizer-events-list > .organizer-event-card {
+    animation: none !important;
+  }
+
+  :is(.my-booking-card, .organizer-stat-card, .organizer-event-card,
+      .admin-stats-grid article, .detail-information, .booking-card,
+      .payment-result-card, .profile-card, .profile-panel, .auth-form-wrap),
+  :is(
+    .detail-page, .auth-page, .profile-page, .my-bookings-page,
+    .organizer-dashboard, .organizer-bookings-page, .admin-page,
+    .event-form-page, .payment-result-page, .legal-page
+  ) *,
+  .my-booking-card img,
+  .organizer-event-image,
+  .event-image-preview > img {
+    transition-duration: .01ms !important;
+    transform: none !important;
+  }
+}
