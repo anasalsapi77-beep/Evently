@@ -273,7 +273,6 @@ async function startConnect(request: Request, userId: string, email: string | nu
       use_case: {
         type: "account_onboarding",
         account_onboarding: {
-          configurations: ["merchant"],
           collection_options: { fields: "eventually_due", future_requirements: "include" },
           refresh_url: `${origin}/profile?stripe=refresh`,
           return_url: `${origin}/profile?stripe=return`,
@@ -343,10 +342,13 @@ async function refreshOrganizerMerchantStatus(organizerId: string) {
     .eq("user_id", organizerId);
   if (updateError) throw updateError;
   if (!status.chargesEnabled || !status.payoutsEnabled) {
-    throw new Error(status.disabledReason
-      ? `The organizer's Stripe account is not ready: ${status.disabledReason}`
-      : "The organizer's Stripe account is not yet enabled for both card payments and payouts.");
+    throw new Error(
+      status.disabledReason
+        ? `The organizer's Stripe account is not ready: ${status.disabledReason}`
+        : "The organizer's Stripe account is not yet enabled for both card payments and payouts.",
+    );
   }
+
   return row.stripe_account_id as string;
 }
 
@@ -624,6 +626,7 @@ Deno.serve(async (request) => {
 
     return json(result, 200, origin);
   } catch (error) {
+    console.error("stripe-connect handler error:", error);
     const text = message(error);
     const status = /Authentication required|session is invalid/i.test(text) ? 401
       : /Organizer access is required|permission/i.test(text) ? 403

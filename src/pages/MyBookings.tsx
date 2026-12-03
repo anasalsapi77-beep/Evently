@@ -47,9 +47,17 @@ function MyBookings() {
         `).eq("user_id", user.id).order("created_at", { ascending: false }),
         supabase.rpc("get_my_booking_payment_totals"),
       ]);
-      if (bookingResult.error) throw bookingResult.error;
+      if (bookingResult.error) {
+        console.error("Bookings query failed:", bookingResult.error);
+        throw new Error(`Bookings query (${bookingResult.error.code}): ${bookingResult.error.message}`);
+      }
+
       setBookings((bookingResult.data ?? []) as unknown as BookingRow[]);
-      if (paymentResult.error) throw paymentResult.error;
+
+      if (paymentResult.error) {
+        console.error("Payment totals RPC failed:", paymentResult.error);
+        throw new Error(`Payment totals RPC (${paymentResult.error.code}): ${paymentResult.error.message}`);
+      }
       const states = (paymentResult.data ?? []) as PaymentState[];
       setPaymentStates(Object.fromEntries(states.map((item) => [item.booking_id, item])));
     } catch (err) {
@@ -117,7 +125,7 @@ function MyBookings() {
               <div className="my-booking-details">
                 <div className="my-booking-title-row"><div><span className={`my-booking-status ${booking.status}`}>{booking.status}</span>{isPaid && <span className={`my-booking-payment-status ${paymentStatus}`}>{paymentStatus.replaceAll("_", " ")}</span>}<h2>{booking.event?.title || "Event details unavailable"}</h2></div><strong className="my-booking-total">{formatCurrency(booking.total_price, booking.event?.currency ?? "MYR")}</strong></div>
                 {booking.event && <div className="my-booking-meta"><span><CalendarDays size={15} /> {formatDate(booking.event.starts_at)}</span><span><MapPin size={15} /> {[booking.event.venue_name, booking.event.city].filter(Boolean).join(", ") || "Location unavailable"}</span></div>}
-                <div className="my-booking-ticket-row"><div><small>Ticket code</small><strong>{booking.status === "confirmed" ? booking.ticket_code : booking.status === "pending" ? "Waiting for payment" : "—"}</strong></div><div><small>Tickets</small><strong>{booking.quantity}</strong></div><div><small>Booking date</small><strong>{new Date(booking.created_at).toLocaleDateString("en-US")}</strong></div></div>
+                <div className="my-booking-ticket-row"><div><small>Ticket code</small><strong>{booking.status === "confirmed" ? booking.ticket_code : booking.status === "pending" ? "Waiting for payment" : "—"}</strong></div><div><small>Tickets</small><strong>{booking.quantity}</strong></div><div><small>Booking date</small><strong>{new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Asia/Kuala_Lumpur" }).format(new Date(booking.created_at))}</strong></div></div>
                 {isPaid && paymentStates[booking.id] && Number(paymentStates[booking.id].refunded_amount_subunits) > 0 && <div className="my-booking-refund-breakdown"><span>Refunded <strong>{formatCurrency(Number(paymentStates[booking.id].refunded_amount_subunits) / 100, paymentStates[booking.id].currency)}</strong></span><span>Remaining refundable <strong>{formatCurrency(Math.max(0, Number(paymentStates[booking.id].amount_subunits) - Number(paymentStates[booking.id].refunded_amount_subunits)) / 100, paymentStates[booking.id].currency)}</strong></span></div>}
                 {booking.status === "pending" && <p className="my-booking-pending-note">Payment is not yet confirmed. Your ticket will be activated only after Stripe verifies the payment.</p>}
                 <div className="my-booking-actions">
