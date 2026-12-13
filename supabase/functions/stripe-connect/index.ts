@@ -352,7 +352,7 @@ async function refreshOrganizerMerchantStatus(organizerId: string) {
   return row.stripe_account_id as string;
 }
 
-async function createCheckout(userClient: SupabaseClient, request: Request, body: Record<string, unknown>) {
+async function createCheckout(userClient: SupabaseClient, request: Request, userId: string, body: Record<string, unknown>) {
   if (!admin) throw new Error("Supabase service configuration is missing.");
   const eventId = typeof body.eventId === "string" ? body.eventId : "";
   const quantity = Number(body.quantity);
@@ -370,6 +370,77 @@ async function createCheckout(userClient: SupabaseClient, request: Request, body
   // Do not trust cached database flags alone: re-check current Stripe v2
   // capabilities before reserving a paid ticket.
   await refreshOrganizerMerchantStatus(event.organizer_id);
+  // Resume an existing pending checkout instead of creating another booking.
+  const { data: existingBooking, error: existingBookingError } = await admin
+    .from("bookings")
+    .select("id, quantity")
+    .eq("event_id", eventId)
+    .eq("user_id", userId)
+    .eq("status", "pending")
+    .gt("expires_at", new Date().toISOString())
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (existingBookingError) throw existingBookingError;
+
+  if (existingBooking) {
+    if (existingBooking.quantity !== quantity) {
+      throw new Error(
+        "You already have a pending checkout with a different ticket quantity. Resume it or wait for it to expire.",
+      );
+    }
+
+    const { data: existingPayment, error: existingPaymentError } = await admin
+      .from("payment_transactions")
+      .select("connected_account_id, checkout_session_id, status")
+      .eq("booking_id", existingBooking.id)
+      .maybeSingle();
+
+    if (existingPaymentError) throw existingPaymentError;
+
+    if (
+      !existingPayment ||
+      existingPayment.status !== "pending" ||
+      !existingPayment.connected_account_id ||
+      !existingPayment.checkout_session_id
+    ) {
+      throw new Error(
+        "Your previous checkout is still being processed. Please refresh your bookings before retrying.",
+      );
+    }
+
+    const stripe = getStripe();
+
+    const existingSession = await stripe.checkout.sessions.retrieve(
+      existingPayment.checkout_session_id,
+      undefined,
+      {
+        stripeAccount: String(existingPayment.connected_account_id),
+      },
+    );
+
+    if (
+      existingSession.status === "open" &&
+      existingSession.url &&
+      existingSession.expires_at > Math.floor(Date.now() / 1000)
+    ) {
+      return {
+        url: existingSession.url,
+        bookingId: existingBooking.id,
+      };
+    }
+
+    if (existingSession.status === "complete") {
+      throw new Error(
+        "Payment was already submitted. Refresh My Tickets to check its status.",
+      );
+    }
+
+    throw new Error(
+      "Your previous checkout has expired or is no longer available. Refresh your booking status before trying again.",
+    );
+  }
 
   const { data, error } = await userClient.rpc("create_paid_booking", {
     p_event_id: eventId,
@@ -615,7 +686,7 @@ Deno.serve(async (request) => {
     } else if (action === "connect-status") {
       result = await refreshConnectStatus(userId);
     } else if (action === "checkout") {
-      result = await createCheckout(userClient, request, body);
+      result = await createCheckout(userClient, request, userId, body);
     } else if (action === "refund") {
       result = await refundBooking(userClient, body);
     } else if (action === "cancel-event") {
@@ -630,9 +701,9 @@ Deno.serve(async (request) => {
     const text = message(error);
     const status = /Authentication required|session is invalid/i.test(text) ? 401
       : /Organizer access is required|permission/i.test(text) ? 403
-      : /already being processed/i.test(text) ? 409
-      : /not configured|incomplete|APP_BASE_URL/i.test(text) ? 503
-      : 400;
+        : /already being processed|already have an active checkout|pending checkout with a different ticket quantity/i.test(text) ? 409
+          : /not configured|incomplete|APP_BASE_URL/i.test(text) ? 503
+            : 400;
     return json({ error: text }, status, origin);
   }
 });
