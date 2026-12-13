@@ -6,7 +6,7 @@ This guide is for an engineer, recruiter, or hiring manager reviewing the source
 
 Evently is an event discovery and booking platform built with React, TypeScript, Supabase, PostgreSQL, and a server-side Stripe Connect architecture.
 
-**Snapshot date: 28 November 2026**
+**Snapshot date: 13 December 2026**
 
 | Area | Status |
 |---|---|
@@ -14,10 +14,10 @@ Evently is an event discovery and booking platform built with React, TypeScript,
 | Authentication and role-based routes | Implemented in application source |
 | PostgreSQL schema, RLS and RPC migrations | 36 migration files; local reset/seed previously passed |
 | Five Supabase Edge Functions | Source present; Deno type-check passes; none deployed to the connected production project |
-| Stripe Connect and webhook processing | Source present; connected test account is not yet enabled for charges/payouts; no end-to-end payment test |
+| Stripe Connect and webhook processing | One local Stripe test-mode Checkout reached `paid`; the webhook updated the booking only after a manual Stripe CLI event resend. Automatic delivery and hosted/production payment/refund flows remain unverified |
 | Transactional email and retry worker | Source present; provider/domain/scheduler configuration still required |
 | Static portfolio preview | Publicly deployed on Cloudflare Workers; sample-data-only; no Supabase keys required |
-| CI | Latest recorded main-branch run passed |
+| CI and local checks | Local `npm.cmd run check` passed on 13 December 2026: zero lint warnings/errors, 22/22 tests, TypeScript and Vite production build. CI has not yet run against the new local commit. |
 
 Do not interpret a successful build or type-check as evidence that a live payment, refund, or email integration has been verified.
 
@@ -89,7 +89,7 @@ The local seed contains sample events for development. The public portfolio prev
 5. The webhook verifies the signature against the raw request body and processes events idempotently.
 6. Refund operations use a server-side refund ledger, explicit minor-unit amounts, and idempotency keys.
 
-The separate connected-account webhook handles organizer capability and requirements updates. These flows are present in source, but the required functions, secrets, Stripe webhook destinations, account readiness, and integration tests are not yet complete in the connected environment.
+The separate connected-account webhook handles organizer capability and requirements updates. On 13 December 2026, one Stripe test-mode Checkout session reached `paid` in the local integration. The local webhook processed the associated `checkout.session.completed` event only after it was manually resent through Stripe CLI; the payment transaction became `paid`, the booking became `confirmed`, and the ticket appeared in the app. Automatic delivery to the local webhook was not verified. The five Edge Functions are not deployed to a hosted Supabase project, and no production payment or refund flow has been verified.
 
 ## 4. Engineering decisions worth discussing
 
@@ -147,7 +147,7 @@ npm.cmd run dev
 
 - The static interactive portfolio preview is publicly hosted on a `workers.dev` URL. A custom domain and hands-on cross-device visual review remain outstanding.
 - No Supabase Edge Function is deployed to the connected production project.
-- The Stripe test account inspected in the audit has charges_enabled=false and payouts_enabled=false; no webhook endpoints are configured.
+- One local Stripe test-mode Checkout was paid successfully. Its webhook confirmation required a manual Stripe CLI event resend. Automatic local webhook delivery, hosted webhook endpoints, production account readiness, and production payment/refund flows remain unverified.
 - Resend sender domain, DNS authentication, Supabase Auth SMTP, and the outbox scheduler still need configuration.
 - Three migration files have no matching production migration-ledger entries even though their corresponding objects were observed in the database. The production ledger must be reconciled with a reviewed rollback plan before remote migration work.
 - Legal policy copy still contains owner-specific placeholders and requires local legal review.

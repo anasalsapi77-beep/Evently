@@ -2,7 +2,7 @@
 
 **Evently** is a full-stack event discovery and ticket-booking portfolio project. It brings together a responsive React experience, a Supabase-backed application model, organizer workflows, and a source-level Stripe Connect payment architecture.
 
-> **Honest project status — 28 November 2026:** The self-contained static portfolio preview is publicly hosted at [evently.anasalsapi77.workers.dev](https://evently.anasalsapi77.workers.dev). The GitHub source repository remains private. None of the five Supabase Edge Functions are deployed, and the connected Stripe test account is not enabled for charges or payouts. Paid checkout, refunds, and transactional email are therefore **implemented in source but not verified end to end in a deployed environment**. The public URL is a sample-data portfolio preview, not a live ticketing service.
+> **Honest project status — 13 December 2026:** The self-contained static portfolio preview is publicly hosted at [evently.anasalsapi77.workers.dev](https://evently.anasalsapi77.workers.dev). The GitHub source repository remains private. A local paid-checkout scenario was tested in Stripe test mode: one Checkout session reached `paid`. The corresponding `checkout.session.completed` event was manually resent with Stripe CLI; the local webhook processed it, the payment transaction became `paid`, the booking became `confirmed`, and the ticket appeared in the app. Automatic delivery of that event to the local webhook was not verified. The five Supabase Edge Functions are not deployed to a hosted Supabase project, and production payment, refund, and transactional-email flows have not been verified. The public URL remains a sample-data portfolio preview, not a live ticketing service.
 
 ## At a glance
 
@@ -39,7 +39,7 @@
 - Transactional email outbox with retry metadata and an idempotent Resend integration
 - Separate Stripe payment and connected-account webhook handlers
 
-The payment and email items above describe code in this repository; they are not claims of successful production deployment or live transactions.
+These descriptions document source implementation. One local Stripe test-mode Checkout completed successfully, but the corresponding webhook required a manual Stripe CLI event resend; this does not verify automatic delivery or production payments. Refund and transactional-email flows have not been verified end to end.
 
 ## Technology
 
@@ -167,7 +167,7 @@ Further project documentation:
 The following are intentionally not represented as complete:
 - A custom domain for the hosted preview (the public `workers.dev` URL is active; no custom domain is configured)
 - Deployment and runtime verification of the five Supabase Edge Functions
-- Stripe platform approval/configuration and test-mode payment, refund, and webhook flows
+- Stripe production readiness, automatic local webhook delivery, and hosted/production Checkout, refund, and webhook verification
 - Verified sender domain, DNS records, Auth SMTP, and scheduled email worker
 - Reconciliation of three production migration-history entries before any remote migration operation (not needed for the static preview)
 - Owner-supplied legal entity, contact, fee, refund, and governing-law details
