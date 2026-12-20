@@ -317,18 +317,17 @@ function Home() {
           <div className="hero-content">
             <div className="eyebrow">
               <Sparkles size={15} />
-              MAKE EVERY MOMENT COUNT
+              THE CITY IS YOURS
             </div>
 
             <h1>
-              Find your next
+              Go where the moment
               <br />
-              <span>great experience.</span>
+              <span>takes you.</span>
             </h1>
 
             <p>
-              Discover events worth remembering. Meet new people, explore your
-              passions, and make every day an experience.
+              Find the nights, ideas and gatherings worth leaving the house for.
             </p>
 
             <div className="hero-actions">
@@ -431,8 +430,8 @@ function Home() {
         <section className="events-section reveal-on-scroll" id="events">
           <div className="section-heading events-heading">
             <div>
-              <span className="section-kicker">HANDPICKED FOR YOU</span>
-              <h2>Popular experiences</h2>
+              <span className="section-kicker">CURATED FOR YOUR CALENDAR</span>
+              <h2>Worth stepping out for.</h2>
               <p className="section-subtitle">
                 Explore published events worth putting on your calendar.
               </p>
