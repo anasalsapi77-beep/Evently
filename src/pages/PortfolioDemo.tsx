@@ -254,10 +254,10 @@ export default function PortfolioDemo() {
         <div className="portfolio-demo-hero-glow" />
         <div className="portfolio-demo-hero-content">
           <span className="portfolio-demo-eyebrow"><Sparkles size={14} /> EVENT DISCOVERY · PORTFOLIO EDITION</span>
-          <h1>Find your next<br /><span>great experience.</span></h1>
+          <h1>Go where the moment<br /><span>takes you.</span></h1>
           <p>
-            Explore a sample collection of events in Kuala Lumpur. Search,
-            browse categories, save favourites, and open event details.
+            Find the nights, ideas and gatherings worth leaving the house for. Explore
+            local events, save the ones you love, and make a plan.
           </p>
           <a className="portfolio-demo-primary" href="#events">Explore events <ArrowRight size={17} /></a>
           <div className="portfolio-demo-hero-meta">
@@ -276,8 +276,8 @@ export default function PortfolioDemo() {
         <div className="portfolio-demo-intro">
           <div>
             <span className="portfolio-demo-section-kicker">YOUR NEXT EXPERIENCE</span>
-            <h2>Explore upcoming events</h2>
-            <p>Use the controls to filter the sample listings.</p>
+            <h2>Worth stepping out for.</h2>
+            <p>A few good reasons to make a plan.</p>
           </div>
           <div className="portfolio-demo-count"><strong>{visibleEvents.length}</strong><span>of {sampleEvents.length} events</span></div>
         </div>
