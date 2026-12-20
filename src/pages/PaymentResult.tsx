@@ -18,6 +18,8 @@ export default function PaymentResult() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [lastChecked, setLastChecked] = useState<Date | null>(null);
+  const [startedAt, setStartedAt] = useState(() => Date.now());
+  const [gaveUp, setGaveUp] = useState(false);
 
   const refresh = useCallback(async () => {
     if (!user || !bookingId) {
@@ -56,10 +58,23 @@ export default function PaymentResult() {
 
   useEffect(() => { void refresh(); }, [refresh]);
   useEffect(() => {
-    if (terminal) return;
-    const timer = window.setInterval(() => { void refresh(); }, 4000);
+    if (terminal || gaveUp) return;
+    const timer = window.setInterval(() => {
+      // Stop polling after two minutes instead of spinning forever.
+      if (Date.now() - startedAt > 120_000) {
+        setGaveUp(true);
+        return;
+      }
+      void refresh();
+    }, 4000);
     return () => window.clearInterval(timer);
-  }, [terminal, refresh]);
+  }, [terminal, gaveUp, startedAt, refresh]);
+
+  function checkAgain() {
+    setGaveUp(false);
+    setStartedAt(Date.now());
+    void refresh();
+  }
 
   return (
     <main className="payment-result-page">
@@ -86,7 +101,13 @@ export default function PaymentResult() {
         {booking?.ticket_code && paid && (
           <div className="payment-ticket-code"><small>Ticket code</small><strong>{booking.ticket_code}</strong><span>{formatCurrency(booking.total_price, payment?.currency ?? "MYR")}</span></div>
         )}
-        {!terminal && <div className="payment-result-polling"><span className="payment-spinner" /> Waiting for verified confirmation…</div>}
+        {!terminal && !gaveUp && <div className="payment-result-polling"><span className="payment-spinner" /> Waiting for verified confirmation…</div>}
+        {!terminal && gaveUp && (
+          <div className="payment-result-alert" role="status">
+            We have not received the payment confirmation yet. If you completed the payment, it can take a little longer.
+            Your card is only charged once Stripe confirms it. <button type="button" className="payment-result-secondary" onClick={checkAgain}>Check again</button>
+          </div>
+        )}
         {lastChecked && <small className="payment-result-checked">Last checked {lastChecked.toLocaleTimeString()}</small>}
         <div className="payment-result-actions">
           <Link to="/my-bookings" className="payment-result-primary"><Ticket size={17} /> My bookings</Link>

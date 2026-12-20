@@ -1,9 +1,10 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import "./App.css";
 import {
   BrowserRouter,
   Route,
   Routes,
+  useLocation,
   useNavigate,
 } from "react-router-dom";
 
@@ -13,6 +14,7 @@ import RequireAuth from "./components/RequireAuth";
 import RequireOrganizer from "./components/RequireOrganizer";
 import RequireAdmin from "./components/RequireAdmin";
 import { isSupabaseConfigured } from "./services/supabase";
+import { useSiteMotion } from "./hooks/useSiteMotion";
 
 const PortfolioDemo = lazy(() => import("./pages/PortfolioDemo"));
 const Home = lazy(() => import("./pages/Home"));
@@ -29,6 +31,16 @@ const PaymentResult = lazy(() => import("./pages/PaymentResult"));
 const OrganizerEventBookings = lazy(() => import("./pages/OrganizerEventBookings"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const LegalPage = lazy(() => import("./pages/LegalPage"));
+
+/** Fades each route in; keyed by pathname so every navigation replays it. */
+function RouteStage({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  return (
+    <div key={pathname} className="route-stage">
+      {children}
+    </div>
+  );
+}
 
 function NotFound() {
   const navigate = useNavigate();
@@ -71,6 +83,8 @@ function SupabaseSetupNotice() {
 }
 
 function App() {
+  useSiteMotion();
+
   if (!isSupabaseConfigured) {
     return (
       <AppErrorBoundary>
@@ -82,10 +96,12 @@ function App() {
               </div>
             }
           >
+            <RouteStage>
             <Routes>
               <Route path="/setup" element={<SupabaseSetupNotice />} />
               <Route path="*" element={<PortfolioDemo />} />
             </Routes>
+            </RouteStage>
           </Suspense>
         </BrowserRouter>
       </AppErrorBoundary>
@@ -103,6 +119,7 @@ function App() {
               </div>
             }
           >
+            <RouteStage>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/events/:id" element={<EventDetails />} />
@@ -181,6 +198,7 @@ function App() {
 
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </RouteStage>
           </Suspense>
         </BrowserRouter>
       </AuthProvider>

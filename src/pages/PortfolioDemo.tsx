@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   CalendarDays,
@@ -12,7 +12,10 @@ import {
   X,
 } from "lucide-react";
 import EventImage from "../components/EventImage";
+import Marquee from "../components/Marquee";
 import "./PortfolioDemo.css";
+
+const Hero3D = lazy(() => import("../components/Hero3D"));
 
 type DemoEvent = {
   id: string;
@@ -145,6 +148,19 @@ const sampleEvents: DemoEvent[] = [
     capacity: 600,
     image: null,
   },
+  {
+    id: "demo-rooftop",
+    title: "Rooftop Indie Sessions",
+    category: "Music",
+    daysFromNow: 64,
+    venue: "Skyline Terrace",
+    area: "Bukit Bintang",
+    price: 38,
+    description:
+      "A sample open-air evening of independent artists with city views and an intimate crowd.",
+    capacity: 140,
+    image: null,
+  },
 ];
 
 const categories = [
@@ -238,10 +254,10 @@ export default function PortfolioDemo() {
         <div className="portfolio-demo-hero-glow" />
         <div className="portfolio-demo-hero-content">
           <span className="portfolio-demo-eyebrow"><Sparkles size={14} /> EVENT DISCOVERY · PORTFOLIO EDITION</span>
-          <h1>Find your next<br /><span>great experience.</span></h1>
+          <h1>Go where the moment<br /><span>takes you.</span></h1>
           <p>
-            Explore a sample collection of events in Kuala Lumpur. Search,
-            browse categories, save favourites, and open event details.
+            Find the nights, ideas and gatherings worth leaving the house for. Explore
+            local events, save the ones you love, and make a plan.
           </p>
           <a className="portfolio-demo-primary" href="#events">Explore events <ArrowRight size={17} /></a>
           <div className="portfolio-demo-hero-meta">
@@ -249,21 +265,19 @@ export default function PortfolioDemo() {
             <span><MapPin size={16} /> Kuala Lumpur, Malaysia</span>
           </div>
         </div>
-        <div className="portfolio-demo-hero-art" aria-hidden="true">
-          <div className="portfolio-demo-art-orbit portfolio-demo-art-orbit-one" />
-          <div className="portfolio-demo-art-orbit portfolio-demo-art-orbit-two" />
-          <div className="portfolio-demo-art-ticket"><Ticket size={74} strokeWidth={1.2} /></div>
-          <div className="portfolio-demo-art-spark portfolio-demo-art-spark-one">✦</div>
-          <div className="portfolio-demo-art-spark portfolio-demo-art-spark-two">✧</div>
-        </div>
+        <Suspense fallback={null}>
+          <Hero3D />
+        </Suspense>
       </section>
+
+      <Marquee />
 
       <section className="portfolio-demo-main" id="events">
         <div className="portfolio-demo-intro">
           <div>
             <span className="portfolio-demo-section-kicker">YOUR NEXT EXPERIENCE</span>
-            <h2>Explore upcoming events</h2>
-            <p>Use the controls to filter the sample listings.</p>
+            <h2>Worth stepping out for.</h2>
+            <p>A few good reasons to make a plan.</p>
           </div>
           <div className="portfolio-demo-count"><strong>{visibleEvents.length}</strong><span>of {sampleEvents.length} events</span></div>
         </div>

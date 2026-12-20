@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Activity,
@@ -21,7 +21,10 @@ import { supabase } from "../services/supabase";
 import { useAuth } from "../hooks/AuthProvider";
 import NotificationBell from "../components/NotificationBell";
 import EventImage from "../components/EventImage";
+import Marquee from "../components/Marquee";
 import { formatCurrency } from "../services/format";
+
+const Hero3D = lazy(() => import("../components/Hero3D"));
 
 type EventItem = {
   id: string;
@@ -308,21 +311,23 @@ function Home() {
       <main id="home">
         <section className="hero">
           <div className="hero-overlay" />
+          <Suspense fallback={null}>
+            <Hero3D />
+          </Suspense>
           <div className="hero-content">
             <div className="eyebrow">
               <Sparkles size={15} />
-              MAKE EVERY MOMENT COUNT
+              THE CITY IS YOURS
             </div>
 
             <h1>
-              Find your next
+              Go where the moment
               <br />
-              <span>great experience.</span>
+              <span>takes you.</span>
             </h1>
 
             <p>
-              Discover events worth remembering. Meet new people, explore your
-              passions, and make every day an experience.
+              Find the nights, ideas and gatherings worth leaving the house for.
             </p>
 
             <div className="hero-actions">
@@ -346,6 +351,8 @@ function Home() {
           </div>
           <div className="hero-caption">LIVE. CONNECT. EXPERIENCE.</div>
         </section>
+
+        <Marquee />
 
         <section className="search-section reveal-on-scroll">
           <div className="section-heading">
@@ -423,8 +430,8 @@ function Home() {
         <section className="events-section reveal-on-scroll" id="events">
           <div className="section-heading events-heading">
             <div>
-              <span className="section-kicker">HANDPICKED FOR YOU</span>
-              <h2>Popular experiences</h2>
+              <span className="section-kicker">CURATED FOR YOUR CALENDAR</span>
+              <h2>Worth stepping out for.</h2>
               <p className="section-subtitle">
                 Explore published events worth putting on your calendar.
               </p>
