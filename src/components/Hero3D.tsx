@@ -11,11 +11,11 @@ import * as THREE from "three";
  */
 
 const PALETTE = {
-  violet: 0x7c5cff,
-  magenta: 0xff4f8b,
-  amber: 0xffb84d,
-  cyan: 0x3de0ff,
-  ink: 0x120d2b,
+  violet: 0x183e34,
+  magenta: 0xddf36a,
+  amber: 0xc77d55,
+  cyan: 0x9ebaa9,
+  ink: 0x111815,
 };
 
 function createTicketShape(width: number, height: number, radius: number, notch: number) {
@@ -46,9 +46,9 @@ function createTicketTexture() {
   if (!ctx) return null;
 
   const gradient = ctx.createLinearGradient(0, 0, 1024, 576);
-  gradient.addColorStop(0, "#5b3df0");
-  gradient.addColorStop(0.55, "#a23cff");
-  gradient.addColorStop(1, "#ff4f8b");
+  gradient.addColorStop(0, "#183e34");
+  gradient.addColorStop(0.55, "#254c40");
+  gradient.addColorStop(1, "#5f876e");
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 1024, 576);
 
@@ -65,10 +65,10 @@ function createTicketTexture() {
   ctx.globalAlpha = 1;
 
   ctx.fillStyle = "#ffffff";
-  ctx.font = "800 118px 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif";
+  ctx.font = "800 118px 'Space Grotesk', 'DM Sans', system-ui, sans-serif";
   ctx.textBaseline = "alphabetic";
   ctx.fillText("evently", 70, 250);
-  ctx.fillStyle = "#ffd36e";
+  ctx.fillStyle = "#ddf36a";
   ctx.fillText(".", 70 + ctx.measureText("evently").width, 250);
 
   ctx.fillStyle = "rgba(255,255,255,0.82)";
@@ -173,7 +173,7 @@ export default function Hero3D() {
       track(texture);
       const faceGeometry = track(new THREE.PlaneGeometry(W - 0.12, H - 0.12));
       const faceMaterial = track(
-        new THREE.MeshStandardMaterial({ map: texture, metalness: 0.15, roughness: 0.38, emissive: 0x2a1670, emissiveMap: texture, emissiveIntensity: 0.35 }),
+        new THREE.MeshStandardMaterial({ map: texture, metalness: 0.15, roughness: 0.38, emissive: 0x11291f, emissiveMap: texture, emissiveIntensity: 0.35 }),
       );
       const front = new THREE.Mesh(faceGeometry, faceMaterial);
       front.position.z = 0.0905 + 0.0;
@@ -233,7 +233,7 @@ export default function Hero3D() {
     const particleGeometry = track(new THREE.BufferGeometry());
     particleGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     const particleMaterial = track(
-      new THREE.PointsMaterial({ color: 0xcdbfff, size: 0.045, transparent: true, opacity: 0.85, depthWrite: false }),
+      new THREE.PointsMaterial({ color: 0xddf36a, size: 0.035, transparent: true, opacity: 0.48, depthWrite: false }),
     );
     const particles = new THREE.Points(particleGeometry, particleMaterial);
     scene.add(particles);
