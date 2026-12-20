@@ -101,7 +101,7 @@
 .portfolio-demo-modal-note{margin:15px 0 0;color:#7F8981;font-size:10px;line-height:1.6}
 .portfolio-demo .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
 @media(max-width:900px){.portfolio-demo-hero{min-height:535px}.portfolio-demo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.portfolio-demo-hero-glow{right:4%;opacity:.6}}
-@media(max-width:640px){
+@media (max-width: 640px) {
   .portfolio-demo-header{min-height:67px;padding-inline:17px}
   .portfolio-demo-brand{font-size:22px}.portfolio-demo-brand-icon{width:34px;height:34px}
   .portfolio-demo-header-right{gap:13px}.portfolio-demo-status{display:none}.portfolio-demo-header-link{font-size:11px}
