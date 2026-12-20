@@ -6,6 +6,7 @@ import './design-system.css'
 import './ui-polish.css'
 import './evently-motion.css'
 import './evently-theme.css'
+import './evently-reimagined.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
