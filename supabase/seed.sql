@@ -125,6 +125,15 @@ VALUES
     'Festival', 'River of Life', 'Masjid Jamek', 'Kuala Lumpur',
     now() + interval '58 days', now() + interval '58 days 4 hours',
     NULL, 15.00, 'MYR', 600, 'published'
+  ),
+  (
+    'e1000000-0000-4000-8000-000000000010',
+    'e0000000-0000-4000-8000-000000000001',
+    'Rooftop Indie Sessions',
+    'A sample open-air evening of independent artists with city views and an intimate crowd.',
+    'Music', 'Skyline Terrace', 'Bukit Bintang', 'Kuala Lumpur',
+    now() + interval '64 days', now() + interval '64 days 3 hours',
+    NULL, 38.00, 'MYR', 140, 'published'
   )
 ON CONFLICT (id) DO UPDATE SET
   title = EXCLUDED.title,

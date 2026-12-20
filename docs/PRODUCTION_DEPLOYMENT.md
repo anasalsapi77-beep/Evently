@@ -49,7 +49,7 @@ These migrations were added so local reset can reconstruct schema objects that w
 
 **Do not run `supabase db push`, `supabase migration repair`, or a remote reset against the connected production project as a shortcut.** Before any production migration, compare the exact live definitions with these three local files, determine the intended migration-history reconciliation, and document a reviewed rollback plan. A successful local reset does not prove that production migration history is reconciled.
 
-The local `supabase/seed.sql` creates nine demo events and a demo organizer for local development only. Never use this seed to populate production.
+The local `supabase/seed.sql` creates ten demo events and a demo organizer for local development only. Never use this seed to populate production.
 
 The older partial `supabase/schema_snapshot.sql` was incomplete and is not a deployable baseline. Keep the `private` schema unexposed. Retain server-only RLS on `payment_transactions`, `payment_refunds`, `stripe_webhook_events`, and `transactional_email_log`.
 

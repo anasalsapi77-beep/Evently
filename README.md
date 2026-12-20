@@ -116,7 +116,7 @@ The browser never needs a Stripe secret key or Supabase service-role/secret key.
    npm.cmd run dev
    ~~~
 
-The local seed creates nine sample events and a demo organizer. They are development fixtures, not production customer data. The static portfolio preview is available at the public site root without any Supabase configuration: [Open the Evently demo](https://evently.anasalsapi77.workers.dev). It uses local sample data and supports search, category filtering, favourites, and event-detail dialogs; it never creates accounts, bookings, or payments. Visit /setup to see the instructions for running the full Supabase-connected application. The hosted portfolio preview does not require a Supabase project or secrets.
+The local seed creates ten sample events and a demo organizer. They are development fixtures, not production customer data. The static portfolio preview is available at the public site root without any Supabase configuration: [Open the Evently demo](https://evently.anasalsapi77.workers.dev). It uses local sample data and supports search, category filtering, favourites, and event-detail dialogs; it never creates accounts, bookings, or payments. Visit /setup to see the instructions for running the full Supabase-connected application. The hosted portfolio preview does not require a Supabase project or secrets.
 
 ## Static portfolio preview
 

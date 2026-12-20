@@ -1,11 +1,21 @@
 
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import AuthLayout from "../components/AuthLayout";
 import { signInWithEmail } from "../services/auth";
 
 function Login() {
     const navigate = useNavigate();
+    const location = useLocation();
+    const requestedPath = (location.state as { from?: unknown } | null)?.from;
+    // Only follow plain in-app paths; never an external or protocol-relative URL.
+    const destination =
+        typeof requestedPath === "string" &&
+        requestedPath.startsWith("/") &&
+        !requestedPath.startsWith("//") &&
+        !requestedPath.startsWith("/login")
+            ? requestedPath
+            : "/";
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -19,7 +29,7 @@ function Login() {
 
         try {
             await signInWithEmail(email, password);
-            navigate("/", { replace: true });
+            navigate(destination, { replace: true });
         } catch (err) {
             setError(
                 err instanceof Error ? err.message : "Unable to sign in.",

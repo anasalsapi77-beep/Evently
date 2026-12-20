@@ -148,6 +148,19 @@ const sampleEvents: DemoEvent[] = [
     capacity: 600,
     image: null,
   },
+  {
+    id: "demo-rooftop",
+    title: "Rooftop Indie Sessions",
+    category: "Music",
+    daysFromNow: 64,
+    venue: "Skyline Terrace",
+    area: "Bukit Bintang",
+    price: 38,
+    description:
+      "A sample open-air evening of independent artists with city views and an intimate crowd.",
+    capacity: 140,
+    image: null,
+  },
 ];
 
 const categories = [

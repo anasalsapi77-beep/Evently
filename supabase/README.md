@@ -12,7 +12,7 @@ Three local migrations have version IDs that do not appear in the production mig
 
 These files were added so a clean local reset can recreate schema objects that were already present in production but had no corresponding recorded migration row. Read-only schema inspection confirmed that the production organizer view, payment foundation tables, and `public.events.currency` column already exist. Their presence in the local migration folder does **not** mean they should now be blindly pushed to production.
 
-A local `npx supabase db reset` successfully applied all 36 migrations and ran `supabase/seed.sql`. The seed file creates nine clearly labelled demo events and a demo organizer for local development only. It is not production content.
+A local `npx supabase db reset` successfully applied all 36 migrations and ran `supabase/seed.sql`. The seed file creates ten clearly labelled demo events and a demo organizer for local development only. It is not production content.
 
 **Do not run `supabase db push`, `supabase migration repair`, or any remote reset against the connected production project as part of routine setup.** Before any production migration, review the three unrecorded versions, compare the exact live definitions with the migration SQL, and prepare an explicit migration-history reconciliation and rollback plan. Do not assume the migration history is aligned simply because a local reset passes.
 
