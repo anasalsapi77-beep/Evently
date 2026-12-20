@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   CalendarDays,
@@ -12,7 +12,10 @@ import {
   X,
 } from "lucide-react";
 import EventImage from "../components/EventImage";
+import Marquee from "../components/Marquee";
 import "./PortfolioDemo.css";
+
+const Hero3D = lazy(() => import("../components/Hero3D"));
 
 type DemoEvent = {
   id: string;
@@ -249,14 +252,12 @@ export default function PortfolioDemo() {
             <span><MapPin size={16} /> Kuala Lumpur, Malaysia</span>
           </div>
         </div>
-        <div className="portfolio-demo-hero-art" aria-hidden="true">
-          <div className="portfolio-demo-art-orbit portfolio-demo-art-orbit-one" />
-          <div className="portfolio-demo-art-orbit portfolio-demo-art-orbit-two" />
-          <div className="portfolio-demo-art-ticket"><Ticket size={74} strokeWidth={1.2} /></div>
-          <div className="portfolio-demo-art-spark portfolio-demo-art-spark-one">✦</div>
-          <div className="portfolio-demo-art-spark portfolio-demo-art-spark-two">✧</div>
-        </div>
+        <Suspense fallback={null}>
+          <Hero3D />
+        </Suspense>
       </section>
+
+      <Marquee />
 
       <section className="portfolio-demo-main" id="events">
         <div className="portfolio-demo-intro">

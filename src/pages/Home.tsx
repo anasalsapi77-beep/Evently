@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Activity,
@@ -21,7 +21,10 @@ import { supabase } from "../services/supabase";
 import { useAuth } from "../hooks/AuthProvider";
 import NotificationBell from "../components/NotificationBell";
 import EventImage from "../components/EventImage";
+import Marquee from "../components/Marquee";
 import { formatCurrency } from "../services/format";
+
+const Hero3D = lazy(() => import("../components/Hero3D"));
 
 type EventItem = {
   id: string;
@@ -308,6 +311,9 @@ function Home() {
       <main id="home">
         <section className="hero">
           <div className="hero-overlay" />
+          <Suspense fallback={null}>
+            <Hero3D />
+          </Suspense>
           <div className="hero-content">
             <div className="eyebrow">
               <Sparkles size={15} />
@@ -346,6 +352,8 @@ function Home() {
           </div>
           <div className="hero-caption">LIVE. CONNECT. EXPERIENCE.</div>
         </section>
+
+        <Marquee />
 
         <section className="search-section reveal-on-scroll">
           <div className="section-heading">
